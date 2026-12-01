@@ -235,7 +235,7 @@ out of customers' view.
   `install-spec-kit.sh`, and Playwright system dependencies).
 - Dependency audit: the license report is produced by `./run.sh`, which, after `npm update`, replaces
   `reports/license-report.md` with one dated section listing the installed packages and their licenses,
-  using `license-checker-rseidelsohn`, whenever the hash of `package-lock.json` is not the one the report records.
+  using `@lizenz/checker`, whenever the hash of `package-lock.json` is not the one the report records.
   The report describes the current dependency set only; earlier sets are in version history. `./run.sh` is the only
   thing that writes the report, and the report MUST NOT be edited by hand or by any other script. Dependencies added without a requirement in a
   spec or plan MUST be justified (Principle I).

@@ -24,7 +24,7 @@ update_license_report() {
     local licenses
     licenses=$(mktemp)
     mkdir -p reports
-    if ! npx license-checker-rseidelsohn --failOn "${FAIL_ON}" --markdown > "${licenses}" \
+    if ! npx --no-install license-checker --failOn "${FAIL_ON}" --markdown > "${licenses}" \
         || grep -E ' - .*GPL' "${licenses}"; then
         echo "Copyleft license found. ${REPORT} was not updated." >&2
         rm -f "${licenses}"

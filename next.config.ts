@@ -37,6 +37,8 @@ const keepSiteChunkReadable = {
 
 const nextConfig: NextConfig = {
     output: "export",
+    // Playwright specs are deliberately written without type annotations, so the build checks only src/.
+    typescript: { tsconfigPath: "tsconfig.build.json" },
     // This directory is the workspace root. Without this, Next looks upward for lockfiles and may pick a stray one
     // outside the repository (such as /lab/package-lock.json) as the root, with a warning on every build.
     outputFileTracingRoot: __dirname,
