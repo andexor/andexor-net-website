@@ -51,7 +51,7 @@ If you have not installed uv yet, install it first.
 
 ## License Checker
 
-> Run `npx license-checker-rseidelsohn`
+> Run `npx license-checker`
 
 ## Playwright System Dependencies
 
