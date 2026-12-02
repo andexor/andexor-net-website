@@ -25,6 +25,11 @@
             "custom_domain": true
         }
     ],
+    // Worker Previews (CI/CD, spec 097): the pipeline deploys each build to a preview of its own, at
+    // https://ci-<run>-andexor-net-website.<account subdomain>.workers.dev, before production, and deletes it afterward. A preview has no custom
+    // domain and, as a static site, no data to share. Previews do not inherit this file's other settings.
+    "preview_urls": true,
+    "previews": {},
     "observability": {
         "enabled": true
     }

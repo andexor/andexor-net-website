@@ -19,6 +19,18 @@ export interface ContactRequest {
 // Fully qualified, as the owner asked, so a local run also sends to the live service.
 export const CONTACT_SERVICE_URL = "https://andexor.net/api/contact";
 
+// Spec 097: the CI/CD pipeline deploys the same files to a Worker Preview (a *.workers.dev host) before production,
+// so the choice cannot be made at build time. A page served from workers.dev sends to the contact service's own
+// preview, which has its own database, and never to production.
+export const CONTACT_SERVICE_PREVIEW_URL =
+    "https://preview-andexor-net-website-contact-us.andexor.workers.dev/api/contact";
+
+// The address for a page served from `hostname`. Everything that is not a Worker Preview (andexor.net, localhost) uses
+// the live service.
+export function contactServiceUrl(hostname: string): string {
+    return hostname.endsWith(".workers.dev") ? CONTACT_SERVICE_PREVIEW_URL : CONTACT_SERVICE_URL;
+}
+
 // A request still unanswered after this long is treated as failed (spec 001 SC-003).
 export const CONTACT_TIMEOUT_MS = 10_000;
 
@@ -32,7 +44,7 @@ export async function sendContactRequest(request: ContactRequest, signal?: Abort
     if (signal?.aborted) controller.abort();
     else signal?.addEventListener("abort", abortFromCaller);
     try {
-        const response = await fetch(CONTACT_SERVICE_URL, {
+        const response = await fetch(contactServiceUrl(window.location.hostname), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "omit",

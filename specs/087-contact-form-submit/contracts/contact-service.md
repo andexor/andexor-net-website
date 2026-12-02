@@ -61,3 +61,7 @@ because the site sends no credentials. A new local origin (another port) must be
 
 The member names are the site's `ContactRequest` names. If the service expects different names, change this file
 and `src/lib/contact-service.ts` together before implementing.
+
+## Preview address (spec 097)
+
+A page served from a `*.workers.dev` Worker Preview sends to `https://preview-andexor-net-website-contact-us.andexor.workers.dev/api/contact`, the contact service's own preview, never to production. The request and answer are the same. Every other host sends to the address above.

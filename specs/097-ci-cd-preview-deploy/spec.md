@@ -1,0 +1,62 @@
+# Feature Specification: CI/CD pipeline with preview and automatic production deploy
+
+**Feature Branch**: `128-ci-cd-pipeline`
+**Issue**: #128
+**Status**: Draft
+
+## User story
+
+As the site owner, I want a merge to `main` to deploy the site to Cloudflare by itself, after a preview of the same
+build has been deployed and smoke tested, so that production never depends on me remembering to run `deploy.sh` and
+a bad build never reaches `andexor.net`.
+
+## Requirements
+
+- **FR-001**: A pull request runs the job `Preview and smoke test`: install (`npm ci`), lint, unit tests, build,
+  deploy to the Worker Preview named `preview`, and smoke test the preview URL.
+- **FR-002**: A push to `main` runs the same job, and only if it passes, the job `Deploy to production` deploys the
+  `out/` directory the first job built (passed as a workflow artifact, never rebuilt) with `wrangler deploy`, then
+  smoke tests `https://andexor.net`.
+- **FR-003**: The preview is a Worker Preview of the one Worker `andexor-net-website` (`preview_urls` and an empty
+  `previews` block in `wrangler.jsonc`). Each run makes its own, named `ci-<run id>-<attempt>`, at
+  `https://ci-<run id>-<attempt>-andexor-net-website.andexor.workers.dev`, and the last step of the job deletes it, also
+  when the run failed or was cancelled. A preview is public while it exists (a few minutes), has no custom domain, and
+  Cloudflare sends `X-Robots-Tag: noindex` for it. The site is static and holds no data, so preview and production
+  share none.
+- **FR-007**: A page served from a `*.workers.dev` host sends the Contact Us form to the contact service's preview
+  (`https://preview-andexor-net-website-contact-us.andexor.workers.dev/api/contact`), never to production. Every other
+  host (`andexor.net`, `localhost`) sends to `https://andexor.net/api/contact`. The choice is made when the form is
+  sent, from `window.location.hostname` (`contactServiceUrl` in `src/lib/contact-service.ts`), because the same files
+  are deployed to both. A unit test fails if a preview host maps to the production address. The pipeline's smoke test
+  does not send the form.
+- **FR-004**: The smoke test (`.github/scripts/check-site.sh`) sends only GET requests: the home page and one content
+  page answer 200 with HTML, and an unknown path answers 404. It never posts to the Contact Us service.
+- **FR-005**: `Preview and smoke test` is a required status check in the `main` ruleset. Dependabot pull requests run
+  it too, so the two secrets exist in the Dependabot list as well.
+- **FR-006**: `deploy.sh` stays for a manual deploy. The pipeline does not use it, because it runs `npm run sitemap`
+  and a build of its own.
+
+## Design for failure
+
+| Question | Answer |
+|---|---|
+| Two runs at once (two merges, a PR and a merge)? | Each run has its own preview name, so runs share nothing and never wait for each other. A newer pull request run cancels an older one for the same PR, and its preview is deleted by the cancelled run's last step. |
+| A run stops halfway? | Nothing is half-deployed: `wrangler deploy` is one atomic upload of a new version. A stopped run before the deploy step leaves production on the old version. A failed production smoke test leaves the new version live; the log names the URL and status, and the fix is a revert PR or `deploy.sh` from a good commit. |
+| Cloudflare API briefly down? | Deploy steps are tried 3 times, 20 seconds apart (`retry.sh`). Both are safe to repeat. |
+| New deploy not answering yet? | The smoke test tries 10 times, 3 seconds apart, and prints every bad status and the headers that say who answered. |
+| Bad input? | There is no input. A secret missing or wrong fails the deploy step with Cloudflare's message. No secret is printed. |
+| Preview differs from production? | The production job deploys the same `out/` files, so they are byte for byte what was tested. |
+| Delete or overwrite? | The run deletes only the preview it named itself (`ci-<run id>-<attempt>`), so it can never remove another run's preview or anything else; it can be made again from any commit. A preview left behind by a killed runner is removed by Cloudflare at its limit of 100, least recently used first. Production is replaced by a new version, and Cloudflare keeps the old versions for rollback. Nothing else is deleted. |
+| Workers Builds also on? | Every push would deploy twice, so it must be disconnected (manual step, `CICD.md`). |
+
+## Manual steps (cannot be done in code)
+
+Listed in `CICD.md`: the Cloudflare API token, the two secrets (Actions and Dependabot lists), turning on preview URLs
+once (`npx wrangler triggers deploy`), disconnecting Workers Builds, and adding the required check to the ruleset.
+The contact service repository's preview only accepts the origins in its `previews.vars.ALLOWED_ORIGINS`, so a form
+sent by hand from a CI preview is refused by CORS; the pipeline never sends one.
+
+## Out of scope
+
+The Playwright e2e tests do not run in the pipeline (they need browsers and a built local server). Add them as a
+separate job when wanted.
