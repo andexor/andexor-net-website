@@ -47,12 +47,12 @@ a bad build never reaches `andexor.net`.
 | Bad input? | There is no input. A secret missing or wrong fails the deploy step with Cloudflare's message. No secret is printed. |
 | Preview differs from production? | The production job deploys the same `out/` files, so they are byte for byte what was tested. |
 | Delete or overwrite? | The run deletes only the preview it named itself (`ci-<run id>-<attempt>`), so it can never remove another run's preview or anything else; it can be made again from any commit. A preview left behind by a killed runner is removed by Cloudflare at its limit of 100, least recently used first. Production is replaced by a new version, and Cloudflare keeps the old versions for rollback. Nothing else is deleted. |
-| Workers Builds also on? | Every push would deploy twice, so it must be disconnected (manual step, `CICD.md`). |
+| Workers Builds also on? | Every push would deploy twice, so it must stay disconnected. It is not connected today (`CICD.md`, step 4). |
 
 ## Manual steps (cannot be done in code)
 
 Listed in `CICD.md`: the Cloudflare API token, the two secrets (Actions and Dependabot lists), turning on preview URLs
-once (`npx wrangler triggers deploy`), disconnecting Workers Builds, and adding the required check to the ruleset.
+once (`npx wrangler triggers deploy`), checking that Workers Builds is not connected, and adding the required check to the ruleset.
 The contact service repository's preview only accepts the origins in its `previews.vars.ALLOWED_ORIGINS`, so a form
 sent by hand from a CI preview is refused by CORS; the pipeline never sends one.
 

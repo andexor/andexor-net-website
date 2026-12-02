@@ -30,8 +30,9 @@ CI uses Node 26 and its npm 12, the same as local runs. `npm ci` fails on npm 10
    `gh secret set NAME` and `gh secret set NAME --app dependabot`.
 3. **Turn on preview URLs once**: `npx wrangler triggers deploy`. It applies `preview_urls` to the Worker and uploads
    no code. Check with `cf workers get andexor-net-website` (`subdomain.previews_enabled` is true).
-4. **Disconnect Workers Builds** for this repository (Cloudflare dashboard, the Worker, Settings, Builds), or every
-   push deploys twice.
+4. **Workers Builds must not be connected** to this Worker, or every push deploys twice. It is not connected now
+   (`cf builds triggers list --external-script-id <Worker tag>` returns `[]`; the tag is `id` in
+   `cf workers get andexor-net-website`). Check again if the Worker is ever linked to the repository.
 5. **Ruleset on `main`**: add the required status check `Preview and smoke test` (GitHub Actions app). The check name
    only appears in the picker after the workflow has run once, so do this after the first pull request run.
 

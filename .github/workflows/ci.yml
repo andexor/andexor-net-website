@@ -7,7 +7,8 @@
 # Details and the manual steps: CICD.md (spec 097).
 #
 # Needs three repository secrets, in the Actions list and in the Dependabot list: CLOUDFLARE_API_TOKEN,
-# CLOUDFLARE_ACCOUNT_ID, and FONTAWESOME_PACKAGE_TOKEN. Turn off Workers Builds for this repository, or every push is built and deployed twice.
+# CLOUDFLARE_ACCOUNT_ID, and FONTAWESOME_PACKAGE_TOKEN. Workers Builds must not be connected to the
+# Worker, or every push is built and deployed twice.
 
 name: CI
 
