@@ -235,7 +235,10 @@ skips `src/components/content/`.
   Settings and `<!-- For CCPA -->` before Do Not Sell or Share My Personal Information. React cannot write HTML comments, so
   `addPrivacyComments` in `scripts/format-html.ts` adds them to the raw page before it is formatted, and the build fails,
   naming the page, if either link is not found exactly once. Both links are the same `PrivacySettingsLink` component.
-- Removes the React Server Components payload Next writes beside each page (`company/about-us.txt` beside `company/about-us.html`).
+- Removes the React Server Components data Next writes for each page: a `.txt` file beside the page (`company/about-us.txt`
+  beside `company/about-us.html`, older Next versions) and the `__next.*.txt` files in a folder named like the page
+  (`company/about-us/__next._full.txt`, and in `out/` itself for the home page; Next 16.4, issue 130), with any folder
+  left empty. `tests/unit/build-output.test.ts` fails if one is left.
   The site's links are ordinary anchors, so nothing requests them. A `.txt` file with no page of the same name
   (`robots.txt`, `.well-known/security.txt`) stays.
 

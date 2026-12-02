@@ -38,6 +38,11 @@ describe.skipIf(!fs.existsSync(OUT))("built site", () => {
     const files = fs.existsSync(OUT) ? builtFiles() : [];
     const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
 
+    // Issue 130: Next.js data files that nothing requests are removed by scripts/format-site.ts.
+    it("has no Next.js data files", () => {
+        expect(files.filter((file) => /(^|\/)__next\..*\.txt$/.test(file))).toEqual([]);
+    });
+
     // Spec 086: the browser starts connecting to Cookiebot's banner address while it reads the head.
     it("puts the Cookiebot preconnect link before the Cookiebot script on every page", () => {
         for (const file of files.filter((name) => name.endsWith(".html"))) {

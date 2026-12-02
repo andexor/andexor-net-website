@@ -6,8 +6,8 @@
 // Run after `next build` by `npm run build`. Formats the HTML pages, the site stylesheet, and the
 // site's own script chunk. Third-party chunks are left minified.
 
-import { readdir, readFile, unlink, writeFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { readdir, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
+import { basename, dirname, join, relative } from "node:path";
 import { format } from "prettier";
 import { addPrivacyComments, formatHtml } from "./format-html";
 import { fileGroup } from "./site-files";
@@ -58,16 +58,27 @@ async function readContentData(): Promise<Map<string, object[]>> {
     return data;
 }
 
-// Next.js writes a React Server Components payload beside each page (`about-us.txt` beside `about-us.html`) for
-// client-side navigation with next/link and for prefetching. The site's links are ordinary anchors (spec 041), so
-// nothing ever requests them, and they are removed after the pages are formatted. A .txt file with no page of the same
-// name, such as robots.txt or .well-known/security.txt, is not a payload and stays.
+// Next.js writes React Server Components data for client-side navigation with next/link and for prefetching. Older
+// versions wrote one file beside each page (`about-us.txt` beside `about-us.html`); Next 16.4 writes a set of
+// `__next.*.txt` files in a folder named like the page (`about-us/__next._full.txt`, and in `out/` itself for the home
+// page). The site's links are ordinary anchors (spec 041), so nothing ever requests them, and they are removed after
+// the pages are formatted, with any folder that is left empty. A .txt file that is neither, such as robots.txt or
+// .well-known/security.txt, is not a payload and stays.
+const NEXT_DATA_FILE = /^__next\..*\.txt$/;
+
 async function removePagePayloads(pages: Set<string>, textFiles: string[]): Promise<number> {
     let removed = 0;
+    const folders = new Set<string>();
     for (const path of textFiles) {
-        if (!pages.has(path.slice(0, -".txt".length))) continue;
+        const beside = pages.has(path.slice(0, -".txt".length));
+        const inFolder = NEXT_DATA_FILE.test(basename(path));
+        if (!beside && !inFolder) continue;
         await unlink(path);
         removed += 1;
+        if (inFolder) folders.add(dirname(path));
+    }
+    for (const folder of folders) {
+        if (folder !== OUT && (await readdir(folder)).length === 0) await rmdir(folder);
     }
     return removed;
 }
