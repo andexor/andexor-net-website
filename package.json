@@ -61,7 +61,15 @@
         "wrangler": "^4.160.0"
     },
     "overrides": {
-        "sharp": "$sharp"
+        "sharp": "$sharp",
+        "@lizenz/checker": {
+            "glob": "^14.0.7",
+            "tar": "^8.0.4",
+            "minimatch": "^11.0.10"
+        },
+        "skills": {
+            "tar": "^8.0.4"
+        }
     },
     "allowScripts": {
         "@higgsfield/cli": true,
