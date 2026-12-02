@@ -17,6 +17,8 @@ Merge to main -> build -> preview -> smoke test -> delete preview -> deploy the 
   service's preview (`contactServiceUrl`, spec 097 FR-007); the pipeline never sends the form.
 - `deploy.sh` still works for a manual deploy.
 
+CI uses Node 26 and its npm 12, the same as local runs. `npm ci` fails on npm 10 (Node 22) with "Missing: minimatch from lock file", and `@lizenz/checker` needs Node 24 or later.
+
 ## Manual steps (one time)
 
 1. **Cloudflare API token** (account API token, limited to this account): Account > Workers Scripts > Edit, and
