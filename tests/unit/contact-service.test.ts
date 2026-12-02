@@ -4,8 +4,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+    CONTACT_SERVICE_PREVIEW_URL,
     CONTACT_SERVICE_URL,
     CONTACT_TIMEOUT_MS,
+    contactServiceUrl,
     type ContactRequest,
     sendContactRequest,
 } from "@/lib/contact-service";
@@ -18,6 +20,20 @@ const request: ContactRequest = {
     help: "",
     sourcePath: "/services/web-development",
 };
+
+// Spec 097: a Worker Preview must never reach the live contact service, and the live site must never reach the preview.
+describe("contactServiceUrl", () => {
+    it("sends a Worker Preview to the contact service preview, never production", () => {
+        const url = contactServiceUrl("ci-123-1-andexor-net-website.andexor.workers.dev");
+        expect(url).toBe(CONTACT_SERVICE_PREVIEW_URL);
+        expect(url).not.toBe(CONTACT_SERVICE_URL);
+    });
+
+    it("sends the live site and a local run to the live service", () => {
+        expect(contactServiceUrl("andexor.net")).toBe(CONTACT_SERVICE_URL);
+        expect(contactServiceUrl("localhost")).toBe(CONTACT_SERVICE_URL);
+    });
+});
 
 // Spec 087, contracts/contact-service.md.
 describe("sendContactRequest", () => {

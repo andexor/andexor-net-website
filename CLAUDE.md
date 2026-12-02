@@ -133,6 +133,12 @@ git history; do not edit the report by hand or add another script that writes it
 unchanged, if a GPL, LGPL, or AGPL license is found. Nothing is excluded from the report. The report is information
 for people; it has no tests.
 
+CI/CD (spec 097, `CICD.md`): `.github/workflows/ci.yml` builds each pull request, deploys it to a Worker Preview
+(`ci-<run>-andexor-net-website.andexor.workers.dev`, deleted when the job ends), and smoke tests it with `.github/scripts/check-site.sh`
+(GET requests only, never the Contact Us service). A push to `main` repeats that and then deploys the same `out/` to
+production with `wrangler deploy`. `deploy.sh` is only for a manual deploy. Workers Builds is not connected and must stay that way, or
+every push deploys twice.
+
 Playwright e2e tests (`npm run test:e2e`) build the site and serve `out/` with `server.ts`
 (production mode), not `next dev`, because dev cannot serve the static-export 404 page. Port 3000
 must be free, or Playwright will reuse whatever is listening there.
@@ -157,7 +163,7 @@ prefix table is in the constitution, Principle VIII.
 
 The Contact Us form posts each valid submission to the fully-qualified address `https://andexor.net/api/contact`
 (spec 087), a web service in a separate repository. `src/lib/contact-service.ts` is the only place that spells the
-address out; the request and answer the two sides agree on are in
+address out (a page on a `*.workers.dev` preview host sends to the contact service's preview instead, spec 097); the request and answer the two sides agree on are in
 `specs/087-contact-form-submit/contracts/contact-service.md`. Only a 200 answer shows "Request received"; anything
 else keeps the form, shows a message, and lets the visitor retry. Before the request leaves, the popup waits until
 Send is no longer pressed and a frame has been painted, so the visitor sees the button come back up. Tests answer the

@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Andexor Network, Inc.
+# Author: Ed Jenkins <ed@andexor.net>
+
+# Pull requests: build the site, deploy it to a preview of its own, smoke test it, and delete the preview.
+# Push to main: the same, and only if that passes, deploy the exact same build to production.
+# Details and the manual steps: CICD.md (spec 097).
+#
+# Needs three repository secrets, in the Actions list and in the Dependabot list: CLOUDFLARE_API_TOKEN,
+# CLOUDFLARE_ACCOUNT_ID, and FONTAWESOME_PACKAGE_TOKEN. Workers Builds must not be connected to the
+# Worker, or every push is built and deployed twice.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  # Account workers.dev subdomain. Preview URLs are <name>-<worker>.<subdomain>.workers.dev
+  WORKERS_SUBDOMAIN: andexor
+  # Every run makes its own preview and deletes it when the smoke test is done, so no run shares a preview with
+  # another, runs never wait for each other, and nothing stays on the public internet.
+  PREVIEW_NAME: ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  preview:
+    name: Preview and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Full history: the sitemap's lastmod dates come from git.
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+
+      # The Font Awesome packages come from a private registry. The repository's own .npmrc holds the token and is not
+      # committed, so each job writes one from the secret.
+      - name: Configure the Font Awesome registry
+        env:
+          FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
+        run: |
+          if [ -z "${FONTAWESOME_PACKAGE_TOKEN}" ]; then
+            echo "::error::The secret FONTAWESOME_PACKAGE_TOKEN is empty or missing (Actions and Dependabot lists)."
+            exit 1
+          fi
+          {
+            echo "@awesome.me:registry=https://npm.fontawesome.com/"
+            echo "@fortawesome:registry=https://npm.fontawesome.com/"
+            echo "//npm.fontawesome.com/:_authToken=${FONTAWESOME_PACKAGE_TOKEN}"
+          } > .npmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # The production job deploys these exact files, so what was tested is what ships.
+      - name: Keep the build
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: site
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Deploy preview
+        run: .github/scripts/retry.sh 3 20 npx wrangler preview --name "${PREVIEW_NAME}"
+
+      - name: Smoke test preview
+        run: |
+          WORKER=$(grep -oP '"name":\s*"\K[^"]+' wrangler.jsonc | head -1)
+          BASE="https://${PREVIEW_NAME}-${WORKER}.${WORKERS_SUBDOMAIN}.workers.dev"
+          echo "Preview: ${BASE}"
+          .github/scripts/check-site.sh "${BASE}" 10 3
+
+      # Always, also when an earlier step failed or the run was cancelled. A preview that was never created, or that
+      # cannot be deleted now, is only a warning: Cloudflare removes the least recently used preview at its limit.
+      - name: Delete preview
+        if: always()
+        run: |
+          npx wrangler preview delete --name "${PREVIEW_NAME}" \
+            || echo "::warning::could not delete preview ${PREVIEW_NAME} (it may never have been created)"
+
+  deploy:
+    name: Deploy to production
+    needs: preview
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+
+      # The Font Awesome packages come from a private registry. The repository's own .npmrc holds the token and is not
+      # committed, so each job writes one from the secret.
+      - name: Configure the Font Awesome registry
+        env:
+          FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
+        run: |
+          if [ -z "${FONTAWESOME_PACKAGE_TOKEN}" ]; then
+            echo "::error::The secret FONTAWESOME_PACKAGE_TOKEN is empty or missing (Actions and Dependabot lists)."
+            exit 1
+          fi
+          {
+            echo "@awesome.me:registry=https://npm.fontawesome.com/"
+            echo "@fortawesome:registry=https://npm.fontawesome.com/"
+            echo "//npm.fontawesome.com/:_authToken=${FONTAWESOME_PACKAGE_TOKEN}"
+          } > .npmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Get the tested build
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: out/
+
+      - name: Deploy
+        run: .github/scripts/retry.sh 3 20 npx wrangler deploy
+
+      - name: Production smoke test
+        run: .github/scripts/check-site.sh https://andexor.net 10 3
