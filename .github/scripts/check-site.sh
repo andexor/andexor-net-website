@@ -9,8 +9,9 @@
 # whole check is tried again, ATTEMPTS times. Every bad answer prints its status and the headers that say who
 # answered, so a failure explains itself.
 #
-# Checks: the home page and one content page answer 200 with HTML, and an unknown path answers 404 (the
-# static-export 404 page, as wrangler.jsonc asks for).
+# Checks: the home page and one content page answer 200 with HTML, and an unknown path answers 404. The 404 body is
+# not checked: a Worker Preview answers an unknown path with the plain text "Not found" and does not serve out/404.html
+# the way the production Worker does (found in the first CI run), so only the status is the same in both.
 #
 # Usage: check-site.sh BASE_URL [ATTEMPTS] [DELAY_SECONDS]
 
@@ -37,7 +38,7 @@ check_path() {
         echo
         return 1
     fi
-    if ! grep -qi '<html' "${BODY_FILE}"; then
+    if [[ "${expected}" == "200" ]] && ! grep -qi '<html' "${BODY_FILE}"; then
         echo "  ${path}: HTTP ${status} but the body is not an HTML page"
         head -c 200 "${BODY_FILE}" | sed 's/^/    body: /'
         echo
