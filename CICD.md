@@ -24,7 +24,8 @@ CI uses Node 26 and its npm 12, the same as local runs. `npm ci` fails on npm 10
 1. **Cloudflare API token** (account API token, limited to this account): Account > Workers Scripts > Edit, and
    Zone > Workers Routes > Edit limited to the `andexor.net` zone (deploy re-applies the custom domain route). Set an
    expiry. No IP filtering (runner addresses change).
-2. **Secrets** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, in both the Actions list and the Dependabot list
+2. **Secrets** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `FONTAWESOME_PACKAGE_TOKEN` (the token in your local
+   `.npmrc`; the Font Awesome packages come from a private registry, and each job writes an `.npmrc` from this secret), in both the Actions list and the Dependabot list
    (Settings > Secrets and variables). Dependabot pull requests read only the Dependabot list.
    `gh secret set NAME` and `gh secret set NAME --app dependabot`.
 3. **Turn on preview URLs once**: `npx wrangler triggers deploy`. It applies `preview_urls` to the Worker and uploads
