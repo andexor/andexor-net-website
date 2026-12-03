@@ -38,6 +38,21 @@ describe.skipIf(!fs.existsSync(OUT))("built site", () => {
     const files = fs.existsSync(OUT) ? builtFiles() : [];
     const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
 
+    // Issue 138: a preload for an image the page does not show is a wasted download and a console warning.
+    it("preloads only images the page shows", () => {
+        const unused = files
+            .filter((file) => file.endsWith(".html"))
+            .flatMap((file) => {
+                const document = new DOMParser().parseFromString(read(file), "text/html");
+                const shown = new Set([...document.querySelectorAll("img")].map((img) => img.getAttribute("src")));
+                return [...document.querySelectorAll('link[rel="preload"][as="image"]')]
+                    .map((link) => link.getAttribute("href"))
+                    .filter((href) => !shown.has(href))
+                    .map((href) => `${file}: ${href}`);
+            });
+        expect(unused).toEqual([]);
+    });
+
     // Issue 130: Next.js data files that nothing requests are removed by scripts/format-site.ts.
     it("has no Next.js data files", () => {
         expect(files.filter((file) => /(^|\/)__next\..*\.txt$/.test(file))).toEqual([]);
