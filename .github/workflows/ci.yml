@@ -2,9 +2,9 @@
 # Copyright 2026 Andexor Network, Inc.
 # Author: Ed Jenkins <ed@andexor.net>
 
-# Pull requests: build the site, deploy it to the pull request's preview (pr-<number>), smoke test it, and link it in
-# a comment. The preview stays until the change is live in production (or the pull request is closed unmerged,
-# preview-close.yml).
+# Pull requests: build the site, deploy it to a preview of the run's own, smoke test it, and delete that preview. Then
+# publish the build to the shared preview, which a person can look at and which stays until its change is live in
+# production (or its pull request is closed unmerged, preview-close.yml).
 # Push to main: the same, and only if that passes, deploy the exact same build to production.
 # Started by hand (Actions tab or `gh workflow run CI`): the same as a push, for the branch chosen, so a push event that
 # GitHub missed can be made up. Only a run on main deploys to production.
@@ -35,11 +35,11 @@ env:
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   # Account workers.dev subdomain. Preview URLs are <name>-<worker>.<subdomain>.workers.dev
   WORKERS_SUBDOMAIN: andexor
-  # A pull request has one preview, updated on every push. Every other run makes a preview of its own and deletes
-  # it when it is done with it.
-  PREVIEW_NAME: >-
-    ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number)
-    || format('ci-{0}-{1}', github.run_id, github.run_attempt) }}
+  # Every run is smoke tested on a preview of its own, so runs never share or wait for each other.
+  PREVIEW_NAME: ci-${{ github.run_id }}-${{ github.run_attempt }}
+  # The one preview with a fixed address, so the contact service can allow it (CORS). Pull requests publish to it; it
+  # shows whichever published last.
+  SHARED_PREVIEW: preview
 
 jobs:
   preview:
@@ -90,6 +90,7 @@ jobs:
         run: npm test
 
       - name: Build
+        id: build
         run: npm run build
 
       # The production job deploys these exact files, so what was tested is what ships.
@@ -114,24 +115,34 @@ jobs:
           echo "Preview: ${BASE}"
           .github/scripts/check-site.sh "${BASE}" 10 3
 
-      # Also when the smoke test failed, so the preview can be looked at.
+      # A run that goes on to production keeps its preview until production is live; the deploy job deletes it. Every
+      # other run deletes it now.
+      - name: Delete preview
+        if: >-
+          always() && steps.deploy_preview.outcome != 'skipped' &&
+          !(success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+        run: .github/scripts/delete-preview.sh "${PREVIEW_NAME}"
+
+      # Also when the smoke test failed, so the build can be looked at. preview-commit.txt tells the cleanup what the
+      # preview holds; it is written after the build was kept, so it never reaches production.
+      - name: Publish the shared preview
+        id: publish
+        if: "!cancelled() && github.event_name == 'pull_request' && steps.build.outcome == 'success'"
+        env:
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          echo "${HEAD_COMMIT}" > out/preview-commit.txt
+          .github/scripts/retry.sh 3 20 npx wrangler preview --name "${SHARED_PREVIEW}"
+
       - name: Link the preview in the pull request
-        if: always() && github.event_name == 'pull_request' && steps.deploy_preview.outcome == 'success'
+        if: "!cancelled() && steps.publish.outcome == 'success'"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           WORKER=$(grep -oP '"name":\s*"\K[^"]+' wrangler.jsonc | head -1)
-          URL="https://${PREVIEW_NAME}-${WORKER}.${WORKERS_SUBDOMAIN}.workers.dev"
+          URL="https://${SHARED_PREVIEW}-${WORKER}.${WORKERS_SUBDOMAIN}.workers.dev"
           gh pr comment "${{ github.event.number }}" --repo "${GITHUB_REPOSITORY}" --edit-last --create-if-none \
-            --body "Preview of ${{ github.event.pull_request.head.sha }}: ${URL}"
-
-      # A pull request keeps its preview. A run that goes on to production keeps it until production is live; the
-      # deploy job deletes it. Every other run (another branch, or a failure or cancel here) deletes it now.
-      - name: Delete preview
-        if: >-
-          always() && steps.deploy_preview.outcome != 'skipped' && github.event_name != 'pull_request' &&
-          !(success() && github.ref == 'refs/heads/main')
-        run: .github/scripts/delete-preview.sh "${PREVIEW_NAME}"
+            --body "Preview of ${{ github.event.pull_request.head.sha }}: ${URL} (shared by all pull requests; it shows the one published last, so re-run this pull request's CI to bring it back)"
 
   deploy:
     name: Deploy to production
@@ -185,11 +196,14 @@ jobs:
       - name: Production smoke test
         run: .github/scripts/check-site.sh https://andexor.net 10 3
 
-      # Only after a good deploy: a failed one keeps the pull request's preview.
-      - name: Delete previews of what is now live
+      # Only after a good deploy: a failed one keeps the shared preview.
+      - name: Delete the shared preview if it is now live
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/cleanup-previews.sh "${GITHUB_SHA}"
+        run: |
+          WORKER=$(grep -oP '"name":\s*"\K[^"]+' wrangler.jsonc | head -1)
+          .github/scripts/cleanup-shared-preview.sh "${GITHUB_SHA}" "${SHARED_PREVIEW}" \
+            "https://${SHARED_PREVIEW}-${WORKER}.${WORKERS_SUBDOMAIN}.workers.dev"
 
       # This run's own preview, also when the deploy or its smoke test failed.
       - name: Delete preview

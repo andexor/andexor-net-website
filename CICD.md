@@ -4,22 +4,25 @@ The pipeline is `.github/workflows/ci.yml` (spec `specs/097-ci-cd-preview-deploy
 `andexor-net-website-contact-us`: one Worker, Worker Previews, GitHub Actions, no Workers Builds.
 
 ```
-Pull request  -> build -> preview pr-<number> -> smoke test -> required check; the preview stays and is linked in a comment
+Pull request  -> build -> preview ci-<run> -> smoke test -> delete ci-<run> -> publish the shared preview
 Merge to main -> build -> preview ci-<run> -> smoke test -> deploy the same build to andexor.net -> smoke test
-              -> delete pr-<number> and ci-<run>
-Closed without merging -> delete pr-<number>
+              -> delete the shared preview (if its change is now live) and ci-<run>
+Closed without merging -> delete the shared preview (if it holds that pull request)
 ```
 
 - Job `Preview and smoke test`: `npm ci`, lint, unit tests, build, upload `out/` as an artifact, `wrangler preview`,
   then `.github/scripts/check-site.sh` on the preview URL
   (`https://<preview name>-andexor-net-website.andexor.workers.dev`).
-- A pull request has one preview, `pr-<number>`, updated on every push. It is public (noindexed) while the pull request
-  is open.
+- **The shared preview** is `https://preview-andexor-net-website.andexor.workers.dev`. Its address is fixed so that the
+  contact service's preview can allow it (`previews.vars.ALLOWED_ORIGINS` in `andexor-net-website-contact-us`), which
+  makes the Contact Us form work there. All pull requests publish to it, and it shows the one published last; re-run a
+  pull request's CI to bring it back. It is public (noindexed) while it exists. Cookiebot does not work on
+  `workers.dev` addresses; test it on `localhost`.
 - Job `Deploy to production`: after the preview job passed, on `main` only. It downloads the same `out/`, runs
   `wrangler deploy` (no rebuild) and `check-site.sh https://andexor.net`. After a good deploy,
-  `cleanup-previews.sh` deletes every `pr-<number>` preview whose merge is now live, or whose pull request was closed
-  unmerged, so anything missed earlier is made up. A failed deploy keeps the pull request's preview.
-- `preview-close.yml` deletes the preview of a pull request closed without merging.
+  `cleanup-shared-preview.sh` deletes the shared preview if its commit is now live or its pull request was closed
+  unmerged; otherwise it is kept. A failed deploy keeps it.
+- `preview-close.yml` runs the same cleanup when a pull request is closed without merging.
 - A delete that fails makes the job fail. The Contact Us form on a preview page sends to the contact service's preview
   (spec 097 FR-007); the pipeline never sends the form.
 - **Started by hand** (Actions tab, `CI`, Run workflow, or `gh workflow run CI`): a run on `main` does everything a

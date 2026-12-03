@@ -2,8 +2,8 @@
 # Copyright 2026 Andexor Network, Inc.
 # Author: Ed Jenkins <ed@andexor.net>
 
-# A pull request closed without merging has nothing to wait for, so its preview is deleted now. A merged pull
-# request keeps its preview until ci.yml has it live in production.
+# A pull request closed without merging has nothing to wait for, so the shared preview is deleted now if it holds
+# that pull request. A merged pull request keeps it until ci.yml has it live in production.
 
 name: Preview cleanup
 
@@ -13,10 +13,11 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   delete:
-    name: Delete the preview of a closed pull request
+    name: Delete the shared preview of a closed pull request
     if: github.event.pull_request.merged == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -28,9 +29,11 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
 
-      - name: Delete preview
+      - name: Delete the shared preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: .github/scripts/delete-preview.sh "pr-${{ github.event.pull_request.number }}"
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/cleanup-shared-preview.sh HEAD preview https://preview-andexor-net-website.andexor.workers.dev

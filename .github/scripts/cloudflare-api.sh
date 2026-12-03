@@ -4,7 +4,7 @@
 # Copyright 2026 Andexor Network, Inc.
 # Author: Ed Jenkins <ed@andexor.net>
 
-# Shared by delete-preview.sh and cleanup-previews.sh; source it, do not run it. Calls the Worker Previews API with
+# Used by delete-preview.sh; source it, do not run it. Calls the Worker Previews API with
 # curl, so a job that only deletes previews needs no npm packages. Needs CLOUDFLARE_API_TOKEN and
 # CLOUDFLARE_ACCOUNT_ID. The token is passed to curl on standard input, so it is not in a process list or a log.
 
