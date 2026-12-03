@@ -134,7 +134,7 @@ unchanged, if a GPL, LGPL, or AGPL license is found. Nothing is excluded from th
 for people; it has no tests.
 
 CI/CD (spec 097, `CICD.md`): `.github/workflows/ci.yml` builds each pull request, deploys it to a Worker Preview
-(`ci-<run>-andexor-net-website.andexor.workers.dev`, deleted when the job ends), and smoke tests it with `.github/scripts/check-site.sh`
+(`ci-<run>-andexor-net-website.andexor.workers.dev`, deleted after production is live, or after the smoke test on a pull request), and smoke tests it with `.github/scripts/check-site.sh`
 (GET requests only, never the Contact Us service). A push to `main` repeats that and then deploys the same `out/` to
 production with `wrangler deploy`. If a merge starts no `CI` run (a missed GitHub event), start it by hand with `gh workflow run CI`.
 `deploy.sh` is only for a manual deploy. Workers Builds is not connected and must stay that way, or

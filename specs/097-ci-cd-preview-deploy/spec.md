@@ -22,8 +22,10 @@ a bad build never reaches `andexor.net`.
   event that GitHub missed.
 - **FR-003**: The preview is a Worker Preview of the one Worker `andexor-net-website` (`preview_urls` and an empty
   `previews` block in `wrangler.jsonc`). Each run makes its own, named `ci-<run id>-<attempt>`, at
-  `https://ci-<run id>-<attempt>-andexor-net-website.andexor.workers.dev`, and the last step of the job deletes it, also
-  when the run failed or was cancelled. A preview is public while it exists (a few minutes), has no custom domain, and
+  `https://ci-<run id>-<attempt>-andexor-net-website.andexor.workers.dev`. A run that deploys production deletes it
+  after production is live, also when that failed; every other run deletes it at the end of the preview job (issue 134).
+  A delete that fails makes the job fail.
+  A preview is public while it exists (a few minutes), has no custom domain, and
   Cloudflare sends `X-Robots-Tag: noindex` for it. The site is static and holds no data, so preview and production
   share none.
 - **FR-007**: A page served from a `*.workers.dev` host sends the Contact Us form to the contact service's preview
@@ -43,7 +45,7 @@ a bad build never reaches `andexor.net`.
 
 | Question | Answer |
 |---|---|
-| Two runs at once (two merges, a PR and a merge)? | Each run has its own preview name, so runs share nothing and never wait for each other. A newer pull request run cancels an older one for the same PR, and its preview is deleted by the cancelled run's last step. |
+| Two runs at once (two merges, a PR and a merge)? | Each run has its own preview name, so runs share nothing and never wait for each other. A newer pull request run cancels an older one for the same PR, and its preview is deleted by the cancelled run's last step. A run cancelled between the preview job and the production job leaves its preview behind; delete it by hand. |
 | A run stops halfway? | Nothing is half-deployed: `wrangler deploy` is one atomic upload of a new version. A stopped run before the deploy step leaves production on the old version. A failed production smoke test leaves the new version live; the log names the URL and status, and the fix is a revert PR or `deploy.sh` from a good commit. |
 | Cloudflare API briefly down? | Deploy steps are tried 3 times, 20 seconds apart (`retry.sh`). Both are safe to repeat. |
 | New deploy not answering yet? | The smoke test tries 10 times, 3 seconds apart, and prints every bad status and the headers that say who answered. |
