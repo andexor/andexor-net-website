@@ -40,7 +40,13 @@ export function ContentPage({ html, cards }: ContentPageProps) {
                             {cards.image && (
                                 <div className="an-cardhero__art">
                                     {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized */}
-                                    <img src={cards.image.src} alt={cards.image.alt} width={1024} height={1024} />
+                                    <img
+                                        src={cards.image.src}
+                                        alt={cards.image.alt}
+                                        width={1024}
+                                        height={1024}
+                                        loading={cards.image.lazy ? "lazy" : undefined}
+                                    />
                                 </div>
                             )}
                             <div className="an-cardhero__text">

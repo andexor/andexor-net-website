@@ -27,7 +27,9 @@ export default function NotFound() {
             <ContentPage
                 html=""
                 cards={{
-                    image: { src: NOT_FOUND_IMAGE.src, alt: NOT_FOUND_IMAGE.alt },
+                    // Lazy: Next.js renders this page into every page's data, and React would preload the image on all
+                    // of them (issue 138).
+                    image: { src: NOT_FOUND_IMAGE.src, alt: NOT_FOUND_IMAGE.alt, lazy: true },
                     headingHtml: "Page not found",
                     introHtml: `<p>We could not find that page. <a href="/">Go to the home page</a>.</p>`,
                     cardsHtml: "",

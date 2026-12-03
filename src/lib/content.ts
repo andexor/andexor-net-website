@@ -33,7 +33,8 @@ export type CardsSection = (typeof CARDS_SECTIONS)[number];
 
 export interface CardsLayout {
     eyebrow?: string;
-    image?: { src: string; alt: string };
+    // `lazy` keeps React from adding a preload for the image (issue 138).
+    image?: { src: string; alt: string; lazy?: boolean };
     headingHtml: string;
     introHtml: string;
     cardsHtml: string;
