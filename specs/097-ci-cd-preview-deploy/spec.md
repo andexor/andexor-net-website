@@ -17,6 +17,9 @@ a bad build never reaches `andexor.net`.
 - **FR-002**: A push to `main` runs the same job, and only if it passes, the job `Deploy to production` deploys the
   `out/` directory the first job built (passed as a workflow artifact, never rebuilt) with `wrangler deploy`, then
   smoke tests `https://andexor.net`.
+- **FR-008**: The workflow can be started by hand (`workflow_dispatch`, issue 132). A manual run on `main` does what a
+  push does, including the production deploy; on any other branch the production job is skipped. This makes up a push
+  event that GitHub missed.
 - **FR-003**: The preview is a Worker Preview of the one Worker `andexor-net-website` (`preview_urls` and an empty
   `previews` block in `wrangler.jsonc`). Each run makes its own, named `ci-<run id>-<attempt>`, at
   `https://ci-<run id>-<attempt>-andexor-net-website.andexor.workers.dev`, and the last step of the job deletes it, also
@@ -44,6 +47,7 @@ a bad build never reaches `andexor.net`.
 | A run stops halfway? | Nothing is half-deployed: `wrangler deploy` is one atomic upload of a new version. A stopped run before the deploy step leaves production on the old version. A failed production smoke test leaves the new version live; the log names the URL and status, and the fix is a revert PR or `deploy.sh` from a good commit. |
 | Cloudflare API briefly down? | Deploy steps are tried 3 times, 20 seconds apart (`retry.sh`). Both are safe to repeat. |
 | New deploy not answering yet? | The smoke test tries 10 times, 3 seconds apart, and prints every bad status and the headers that say who answered. |
+| GitHub misses the push event? | No run appears for the merge and production stays on the old version. Start `CI` by hand on `main` (FR-008). A manual run on any other branch cannot deploy. |
 | Bad input? | There is no input. A secret missing or wrong fails the deploy step with Cloudflare's message. No secret is printed. |
 | Preview differs from production? | The production job deploys the same `out/` files, so they are byte for byte what was tested. |
 | Delete or overwrite? | The run deletes only the preview it named itself (`ci-<run id>-<attempt>`), so it can never remove another run's preview or anything else; it can be made again from any commit. A preview left behind by a killed runner is removed by Cloudflare at its limit of 100, least recently used first. Production is replaced by a new version, and Cloudflare keeps the old versions for rollback. Nothing else is deleted. |

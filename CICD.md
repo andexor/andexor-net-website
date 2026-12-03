@@ -15,6 +15,9 @@ Merge to main -> build -> preview -> smoke test -> delete preview -> deploy the 
 - Every run makes its own preview (`ci-<run id>-<attempt>`) and deletes it in the last step of the job, so no preview
   stays on the public internet and runs never share one. The Contact Us form on a preview page sends to the contact
   service's preview (`contactServiceUrl`, spec 097 FR-007); the pipeline never sends the form.
+- **Started by hand** (Actions tab, `CI`, Run workflow, or `gh workflow run CI`): a run on `main` does everything a
+  push does, including the production deploy; a run on another branch only builds, previews, and smoke tests. Use it
+  when GitHub misses a push event (no `CI` run appears for a merge).
 - `deploy.sh` still works for a manual deploy.
 
 CI uses Node 26 and its npm 12, the same as local runs. `npm ci` fails on npm 10 (Node 22) with "Missing: minimatch from lock file", and `@lizenz/checker` needs Node 24 or later.

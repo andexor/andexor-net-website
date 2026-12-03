@@ -136,7 +136,8 @@ for people; it has no tests.
 CI/CD (spec 097, `CICD.md`): `.github/workflows/ci.yml` builds each pull request, deploys it to a Worker Preview
 (`ci-<run>-andexor-net-website.andexor.workers.dev`, deleted when the job ends), and smoke tests it with `.github/scripts/check-site.sh`
 (GET requests only, never the Contact Us service). A push to `main` repeats that and then deploys the same `out/` to
-production with `wrangler deploy`. `deploy.sh` is only for a manual deploy. Workers Builds is not connected and must stay that way, or
+production with `wrangler deploy`. If a merge starts no `CI` run (a missed GitHub event), start it by hand with `gh workflow run CI`.
+`deploy.sh` is only for a manual deploy. Workers Builds is not connected and must stay that way, or
 every push deploys twice.
 
 Playwright e2e tests (`npm run test:e2e`) build the site and serve `out/` with `server.ts`
