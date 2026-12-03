@@ -3,6 +3,7 @@
 # Author: Ed Jenkins <ed@andexor.net>
 
 # Pull requests: build the site, deploy it to a preview of its own, smoke test it, and delete the preview.
+# A run that deploys production deletes its preview only after production is live.
 # Push to main: the same, and only if that passes, deploy the exact same build to production.
 # Started by hand (Actions tab or `gh workflow run CI`): the same as a push, for the branch chosen, so a push event that
 # GitHub missed can be made up. Only a run on main deploys to production.
@@ -33,7 +34,7 @@ env:
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   # Account workers.dev subdomain. Preview URLs are <name>-<worker>.<subdomain>.workers.dev
   WORKERS_SUBDOMAIN: andexor
-  # Every run makes its own preview and deletes it when the smoke test is done, so no run shares a preview with
+  # Every run makes its own preview and deletes it when it is done with it, so no run shares a preview with
   # another, runs never wait for each other, and nothing stays on the public internet.
   PREVIEW_NAME: ci-${{ github.run_id }}-${{ github.run_attempt }}
 
@@ -42,6 +43,9 @@ jobs:
     name: Preview and smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The name travels to the deploy job, because a re-run of only that job has a new attempt number.
+    outputs:
+      preview_name: ${{ steps.deploy_preview.outputs.name }}
     steps:
       # Full history: the sitemap's lastmod dates come from git.
       - uses: actions/checkout@v7.0.1
@@ -91,7 +95,10 @@ jobs:
           retention-days: 7
 
       - name: Deploy preview
-        run: .github/scripts/retry.sh 3 20 npx wrangler preview --name "${PREVIEW_NAME}"
+        id: deploy_preview
+        run: |
+          echo "name=${PREVIEW_NAME}" >> "${GITHUB_OUTPUT}"
+          .github/scripts/retry.sh 3 20 npx wrangler preview --name "${PREVIEW_NAME}"
 
       - name: Smoke test preview
         run: |
@@ -100,13 +107,13 @@ jobs:
           echo "Preview: ${BASE}"
           .github/scripts/check-site.sh "${BASE}" 10 3
 
-      # Always, also when an earlier step failed or the run was cancelled. A preview that was never created, or that
-      # cannot be deleted now, is only a warning: Cloudflare removes the least recently used preview at its limit.
+      # A run that goes on to production keeps the preview until production is live; the deploy job deletes it. Every
+      # other run (a pull request, another branch, or a failure or cancel here) deletes it now.
       - name: Delete preview
-        if: always()
-        run: |
-          npx wrangler preview delete --name "${PREVIEW_NAME}" \
-            || echo "::warning::could not delete preview ${PREVIEW_NAME} (it may never have been created)"
+        if: >-
+          always() && steps.deploy_preview.outcome != 'skipped' &&
+          !(success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+        run: .github/scripts/delete-preview.sh "${PREVIEW_NAME}"
 
   deploy:
     name: Deploy to production
@@ -152,3 +159,10 @@ jobs:
 
       - name: Production smoke test
         run: .github/scripts/check-site.sh https://andexor.net 10 3
+
+      # After production is live, and also when the deploy or its smoke test failed.
+      - name: Delete preview
+        if: always()
+        env:
+          PREVIEW_TO_DELETE: ${{ needs.preview.outputs.preview_name }}
+        run: .github/scripts/delete-preview.sh "${PREVIEW_TO_DELETE}"

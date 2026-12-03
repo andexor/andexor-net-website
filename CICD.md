@@ -5,14 +5,15 @@ The pipeline is `.github/workflows/ci.yml` (spec `specs/097-ci-cd-preview-deploy
 
 ```
 Pull request  -> build -> preview (ci-<run>-andexor-net-website.andexor.workers.dev) -> smoke test -> delete preview -> required check
-Merge to main -> build -> preview -> smoke test -> delete preview -> deploy the same build to andexor.net -> smoke test
+Merge to main -> build -> preview -> smoke test -> deploy the same build to andexor.net -> smoke test -> delete preview
 ```
 
 - Job `Preview and smoke test`: `npm ci`, lint, unit tests, build, upload `out/` as an artifact, `wrangler preview
   --name preview`, then `.github/scripts/check-site.sh` on the preview URL.
 - Job `Deploy to production`: only on a push to `main`, after the preview job passed. It downloads the same `out/` and
   runs `wrangler deploy` (no rebuild), then runs `check-site.sh https://andexor.net`.
-- Every run makes its own preview (`ci-<run id>-<attempt>`) and deletes it in the last step of the job, so no preview
+- Every run makes its own preview (`ci-<run id>-<attempt>`) and deletes it when done (a run that deploys production,
+  only after production is live; `.github/scripts/delete-preview.sh` fails the job if it cannot), so no preview
   stays on the public internet and runs never share one. The Contact Us form on a preview page sends to the contact
   service's preview (`contactServiceUrl`, spec 097 FR-007); the pipeline never sends the form.
 - **Started by hand** (Actions tab, `CI`, Run workflow, or `gh workflow run CI`): a run on `main` does everything a
@@ -24,7 +25,8 @@ CI uses Node 26 and its npm 12, the same as local runs. `npm ci` fails on npm 10
 
 ## Manual steps (one time)
 
-1. **Cloudflare API token** (account API token, limited to this account): Account > Workers Scripts > Edit, and
+1. **Cloudflare API token** (account API token, limited to this account): Account > Workers Scripts > Edit (an editor
+   role is not enough: it can create a preview but not delete it), and
    Zone > Workers Routes > Edit limited to the `andexor.net` zone (deploy re-applies the custom domain route). Set an
    expiry. No IP filtering (runner addresses change).
 2. **Secrets** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `FONTAWESOME_PACKAGE_TOKEN` (the token in your local
