@@ -21,13 +21,13 @@ a bad build never reaches `andexor.net`.
   push does, including the production deploy; on any other branch the production job is skipped. This makes up a push
   event that GitHub missed.
 - **FR-003**: The preview is a Worker Preview of the one Worker `andexor-net-website` (`preview_urls` and an empty
-  `previews` block in `wrangler.jsonc`). Each run makes its own, named `ci-<run id>-<attempt>`, at
-  `https://ci-<run id>-<attempt>-andexor-net-website.andexor.workers.dev`. A run that deploys production deletes it
-  after production is live, also when that failed; every other run deletes it at the end of the preview job (issue 134).
-  A delete that fails makes the job fail.
-  A preview is public while it exists (a few minutes), has no custom domain, and
-  Cloudflare sends `X-Robots-Tag: noindex` for it. The site is static and holds no data, so preview and production
-  share none.
+  `previews` block in `wrangler.jsonc`), at `https://<name>-andexor-net-website.andexor.workers.dev`. A pull request has
+  one, `pr-<number>`, updated on every push and linked in a comment (issue 136). Any other run makes its own,
+  `ci-<run id>-<attempt>`, and deletes it when done. A preview is public, has no custom domain, and Cloudflare sends
+  `X-Robots-Tag: noindex` for it. The site is static and holds no data, so preview and production share none.
+- **FR-009**: A pull request's preview is deleted only after its merge is live: after a good production deploy and
+  smoke test, every `pr-<number>` whose merge commit is in the deployed commit, or whose pull request is closed
+  unmerged, is deleted. Closing a pull request unmerged also deletes it at once. A failed list or delete fails the job.
 - **FR-007**: A page served from a `*.workers.dev` host sends the Contact Us form to the contact service's preview
   (`https://preview-andexor-net-website-contact-us.andexor.workers.dev/api/contact`), never to production. Every other
   host (`andexor.net`, `localhost`) sends to `https://andexor.net/api/contact`. The choice is made when the form is
@@ -45,14 +45,15 @@ a bad build never reaches `andexor.net`.
 
 | Question | Answer |
 |---|---|
-| Two runs at once (two merges, a PR and a merge)? | Each run has its own preview name, so runs share nothing and never wait for each other. A newer pull request run cancels an older one for the same PR, and its preview is deleted by the cancelled run's last step. A run cancelled between the preview job and the production job leaves its preview behind; delete it by hand. |
+| Two runs at once (two merges, a PR and a merge)? | Runs of different pull requests and of `main` use different preview names. A newer pull request run cancels an older one for the same PR and overwrites its preview. A merge not yet in the deployed commit keeps its preview. Closing a PR cancels its run before deleting. |
 | A run stops halfway? | Nothing is half-deployed: `wrangler deploy` is one atomic upload of a new version. A stopped run before the deploy step leaves production on the old version. A failed production smoke test leaves the new version live; the log names the URL and status, and the fix is a revert PR or `deploy.sh` from a good commit. |
 | Cloudflare API briefly down? | Deploy steps are tried 3 times, 20 seconds apart (`retry.sh`). Both are safe to repeat. |
 | New deploy not answering yet? | The smoke test tries 10 times, 3 seconds apart, and prints every bad status and the headers that say who answered. |
 | GitHub misses the push event? | No run appears for the merge and production stays on the old version. Start `CI` by hand on `main` (FR-008). A manual run on any other branch cannot deploy. |
 | Bad input? | There is no input. A secret missing or wrong fails the deploy step with Cloudflare's message. No secret is printed. |
 | Preview differs from production? | The production job deploys the same `out/` files, so they are byte for byte what was tested. |
-| Delete or overwrite? | The run deletes only the preview it named itself (`ci-<run id>-<attempt>`), so it can never remove another run's preview or anything else; it can be made again from any commit. A preview left behind by a killed runner is removed by Cloudflare at its limit of 100, least recently used first. Production is replaced by a new version, and Cloudflare keeps the old versions for rollback. Nothing else is deleted. |
+| Cancelled run or missed event leaves a preview? | The next good production deploy looks at every `pr-<number>` preview and deletes those no longer needed. A leftover `ci-` preview (cancelled between the two jobs) is deleted by hand. |
+| Delete or overwrite? | Deleted: a run's own `ci-` preview, and `pr-<number>` previews whose pull request is merged and live or closed unmerged. Each can be made again from its commit. Open pull requests and unrecognized names are never touched. |
 | Workers Builds also on? | Every push would deploy twice, so it must stay disconnected. It is not connected today (`CICD.md`, step 4). |
 
 ## Manual steps (cannot be done in code)

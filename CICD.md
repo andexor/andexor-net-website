@@ -4,18 +4,24 @@ The pipeline is `.github/workflows/ci.yml` (spec `specs/097-ci-cd-preview-deploy
 `andexor-net-website-contact-us`: one Worker, Worker Previews, GitHub Actions, no Workers Builds.
 
 ```
-Pull request  -> build -> preview (ci-<run>-andexor-net-website.andexor.workers.dev) -> smoke test -> delete preview -> required check
-Merge to main -> build -> preview -> smoke test -> deploy the same build to andexor.net -> smoke test -> delete preview
+Pull request  -> build -> preview pr-<number> -> smoke test -> required check; the preview stays and is linked in a comment
+Merge to main -> build -> preview ci-<run> -> smoke test -> deploy the same build to andexor.net -> smoke test
+              -> delete pr-<number> and ci-<run>
+Closed without merging -> delete pr-<number>
 ```
 
-- Job `Preview and smoke test`: `npm ci`, lint, unit tests, build, upload `out/` as an artifact, `wrangler preview
-  --name preview`, then `.github/scripts/check-site.sh` on the preview URL.
-- Job `Deploy to production`: only on a push to `main`, after the preview job passed. It downloads the same `out/` and
-  runs `wrangler deploy` (no rebuild), then runs `check-site.sh https://andexor.net`.
-- Every run makes its own preview (`ci-<run id>-<attempt>`) and deletes it when done (a run that deploys production,
-  only after production is live; `.github/scripts/delete-preview.sh` fails the job if it cannot), so no preview
-  stays on the public internet and runs never share one. The Contact Us form on a preview page sends to the contact
-  service's preview (`contactServiceUrl`, spec 097 FR-007); the pipeline never sends the form.
+- Job `Preview and smoke test`: `npm ci`, lint, unit tests, build, upload `out/` as an artifact, `wrangler preview`,
+  then `.github/scripts/check-site.sh` on the preview URL
+  (`https://<preview name>-andexor-net-website.andexor.workers.dev`).
+- A pull request has one preview, `pr-<number>`, updated on every push. It is public (noindexed) while the pull request
+  is open.
+- Job `Deploy to production`: after the preview job passed, on `main` only. It downloads the same `out/`, runs
+  `wrangler deploy` (no rebuild) and `check-site.sh https://andexor.net`. After a good deploy,
+  `cleanup-previews.sh` deletes every `pr-<number>` preview whose merge is now live, or whose pull request was closed
+  unmerged, so anything missed earlier is made up. A failed deploy keeps the pull request's preview.
+- `preview-close.yml` deletes the preview of a pull request closed without merging.
+- A delete that fails makes the job fail. The Contact Us form on a preview page sends to the contact service's preview
+  (spec 097 FR-007); the pipeline never sends the form.
 - **Started by hand** (Actions tab, `CI`, Run workflow, or `gh workflow run CI`): a run on `main` does everything a
   push does, including the production deploy; a run on another branch only builds, previews, and smoke tests. Use it
   when GitHub misses a push event (no `CI` run appears for a merge).
@@ -43,6 +49,6 @@ CI uses Node 26 and its npm 12, the same as local runs. `npm ci` fails on npm 10
 
 ## Useful commands
 
-- Delete a leftover preview: `npx wrangler preview delete --name ci-<run id>-<attempt>`.
+- Delete a leftover preview: `npx wrangler preview delete --name <preview name>`.
 - Smoke test by hand: `.github/scripts/check-site.sh https://andexor.net`.
 - Roll back production: `npx wrangler rollback`, or revert the pull request and merge.
