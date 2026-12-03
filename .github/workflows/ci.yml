@@ -4,6 +4,8 @@
 
 # Pull requests: build the site, deploy it to a preview of its own, smoke test it, and delete the preview.
 # Push to main: the same, and only if that passes, deploy the exact same build to production.
+# Started by hand (Actions tab or `gh workflow run CI`): the same as a push, for the branch chosen, so a push event that
+# GitHub missed can be made up. Only a run on main deploys to production.
 # Details and the manual steps: CICD.md (spec 097).
 #
 # Needs three repository secrets, in the Actions list and in the Dependabot list: CLOUDFLARE_API_TOKEN,
@@ -17,6 +19,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -108,7 +111,7 @@ jobs:
   deploy:
     name: Deploy to production
     needs: preview
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
