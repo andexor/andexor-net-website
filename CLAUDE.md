@@ -133,10 +133,13 @@ git history; do not edit the report by hand or add another script that writes it
 unchanged, if a GPL, LGPL, or AGPL license is found. Nothing is excluded from the report. The report is information
 for people; it has no tests.
 
-CI/CD (spec 097, `CICD.md`): `.github/workflows/ci.yml` builds each pull request, deploys it to a Worker Preview
-(`ci-<run>-andexor-net-website.andexor.workers.dev`, deleted after production is live, or after the smoke test on a pull request), and smoke tests it with `.github/scripts/check-site.sh`
-(GET requests only, never the Contact Us service). A push to `main` repeats that and then deploys the same `out/` to
-production with `wrangler deploy`. If a merge starts no `CI` run (a missed GitHub event), start it by hand with `gh workflow run CI`.
+CI/CD (spec 097, `CICD.md`): `.github/workflows/ci.yml` builds each pull request, deploys it to a Worker Preview of the
+run's own, and smoke tests it with `.github/scripts/check-site.sh` (GET requests only, never the Contact Us service).
+It then publishes the build to the shared preview, `https://preview-andexor-net-website.andexor.workers.dev`, linked in
+a comment and kept until its change is live in production or its pull request is closed unmerged. Keep that address
+fixed: the contact service's preview allows it by name. Cookiebot does not work there; test it on `localhost`. A push to
+`main` repeats the smoke test and then deploys the same `out/` to production with `wrangler deploy`. If a merge starts
+no `CI` run (a missed GitHub event), start it by hand with `gh workflow run CI`.
 `deploy.sh` is only for a manual deploy. Workers Builds is not connected and must stay that way, or
 every push deploys twice.
 

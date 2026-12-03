@@ -5,17 +5,32 @@
 # Author: Ed Jenkins <ed@andexor.net>
 
 # Deletes one Worker Preview and fails loudly when it cannot, because a preview left behind stays public.
-# Tried three times, so a short Cloudflare outage does not leave it.
+# A preview that does not exist is already deleted. Tried three times, so a short Cloudflare outage does not leave it.
 #
 # Usage: delete-preview.sh PREVIEW_NAME
 
 set -uo pipefail
 
-NAME="${1:?usage: delete-preview.sh PREVIEW_NAME}"
+# shellcheck source=cloudflare-api.sh
+source "$(dirname "$0")/cloudflare-api.sh"
 
-if ! "$(dirname "$0")/retry.sh" 3 20 npx --no-install wrangler preview delete --name "${NAME}"; then
-    echo "::error::Preview ${NAME} was not deleted and is still public. If Cloudflare says 'No access to the" \
-        "specified resource', the API token lacks Workers Scripts: Edit. Delete it by hand with:" \
-        "npx wrangler preview delete --name ${NAME}"
-    exit 1
-fi
+NAME="${1:?usage: delete-preview.sh PREVIEW_NAME}"
+ATTEMPTS=3
+BODY_FILE=$(mktemp)
+trap 'rm -f "${BODY_FILE}"' EXIT
+
+for ((i = 1; i <= ATTEMPTS; i++)); do
+    STATUS=$(previews_api DELETE "/${NAME}" "${BODY_FILE}")
+    case "${STATUS}" in
+        2??) echo "Preview ${NAME} deleted."; exit 0 ;;
+        404) echo "Preview ${NAME} does not exist; nothing to delete."; exit 0 ;;
+    esac
+    echo "::warning::attempt ${i}/${ATTEMPTS} to delete preview ${NAME}: HTTP ${STATUS} $(head -c 300 "${BODY_FILE}")"
+    if ((i < ATTEMPTS)); then
+        sleep "${RETRY_DELAY:-20}"
+    fi
+done
+
+echo "::error::Preview ${NAME} was not deleted and is still public. HTTP 403 usually means the API token lacks" \
+    "Workers Scripts: Edit. Delete it by hand with: npx wrangler preview delete --name ${NAME}"
+exit 1
