@@ -37,7 +37,9 @@ a bad build never reaches `andexor.net`.
   does not send the form.
 - **FR-004**: The smoke test (`.github/scripts/check-site.sh`) sends only GET requests, each with a cache-busting
   query. It checks the home page, every page in `content/`, every served file in `public/` (including `.well-known/`),
-  `robots.txt`, and `sitemap.xml` for 200, every rule in `public/_redirects` for its status, and an unknown path for
+  `robots.txt`, and `sitemap.xml` for 200, every rule in `public/_redirects` for its status, every header line of every
+  rule in `public/_headers` on one real file the rule matches (read from the file, so a header added there is checked
+  with no edit to the script; `! Name` must be absent; a rule matching no file is a warning), and an unknown path for
   404. The lists come from the repository, not from `out/`, so a file lost in the build or the artifact is a failure
   (issue #140: `upload-artifact` dropped `.well-known/` and production served 404 for it for days). It never posts to
   the Contact Us service. Before the production deploy, `.github/scripts/check-build.sh` fails if any of those files is
