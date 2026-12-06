@@ -29,6 +29,8 @@ DELAY="${3:-3}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BUST="ci=$(date +%s)"
+# Tests point this at a made-up rules file.
+HEADERS_FILE="${HEADERS_FILE:-${ROOT}/public/_headers}"
 
 BODY_FILE=$(mktemp)
 HEADER_FILE=$(mktemp)
@@ -85,7 +87,7 @@ check_header_rules() {
         elif [[ -n "${pattern}" ]]; then
             rules["${pattern}"]+="${line#"${line%%[![:space:]]*}"}"$'\n'
         fi
-    done < "${ROOT}/public/_headers"
+    done < "${HEADERS_FILE}"
 
     local sample candidate name want have found
     for pattern in "${patterns[@]}"; do
