@@ -99,6 +99,8 @@ jobs:
         with:
           name: site
           path: out/
+          # Without this the action drops .well-known/ (a hidden folder) and production loses security.txt and gpc.json.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
 
@@ -189,6 +191,10 @@ jobs:
         with:
           name: site
           path: out/
+
+      # Fails before anything goes live if a file the repository should serve did not survive the artifact.
+      - name: Check the tested build is complete
+        run: .github/scripts/check-build.sh
 
       - name: Deploy
         run: .github/scripts/retry.sh 3 20 npx wrangler deploy

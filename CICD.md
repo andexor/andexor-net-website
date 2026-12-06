@@ -11,7 +11,8 @@ Closed without merging -> delete the shared preview (if it holds that pull reque
 ```
 
 - Job `Preview and smoke test`: `npm ci`, lint, unit tests, build, upload `out/` as an artifact, `wrangler preview`,
-  then `.github/scripts/check-site.sh` on the preview URL
+  then `.github/scripts/check-site.sh` on the preview URL (it requests every page and public file, and every redirect;
+  the production job first runs `.github/scripts/check-build.sh` on the downloaded artifact)
   (`https://<preview name>-andexor-net-website.andexor.workers.dev`).
 - **The shared preview** is `https://preview-andexor-net-website.andexor.workers.dev`. Its address is fixed so that the
   contact service's preview can allow it (`previews.vars.ALLOWED_ORIGINS` in `andexor-net-website-contact-us`), which
