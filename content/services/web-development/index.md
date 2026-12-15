@@ -27,30 +27,9 @@ The accent color is called Old Gold (#EAAA00).
 
 Designed to impress. Built to support your needs.
 
-## Need a new website?
+## Don't have a website?
 
-Let's start with your imagination.
-We can create something beautiful, usable, and accessible.
-We will build it on a strong technical foundation,
-ready to handle loads of new customers.
-
-When it's ready to go live, [we can host it too.](/services/web-hosting)
-We have a wide range of tools at our disposal for
-architecting, running, and monitoring websites and applications.
-
-## Need a simple brochure site?
-
-We got you.
-We can create pages listing each one of
-your products, services, and locations.
-We can also get each one of your locations
-properly listed on Google Maps.
-
-Whether we build a new site or spruce up an existing one,
-it needs to be found by search engines and AI agents.
-Let's discuss strategies that can make your site more visible to
-[search engines](/services/technical-seo) and AI agents.
-A few small changes can attract more customers.
+[Get more than a website. Make a home for your business.](/services/web-development/new-website)
 
 ## Need a web application?
 
