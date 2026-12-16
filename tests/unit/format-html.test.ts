@@ -81,6 +81,16 @@ describe("Google tag", () => {
         if (jsonLD) expect(tag).toBeLessThan(output.indexOf('<script type="application/ld+json">'));
         expect(output.split(GOOGLE_TAG_SCRIPT).length - 1).toBe(1);
     });
+
+    // Issue #155: no Google script may run before consent.
+    it("holds every script until the visitor consents to statistics", () => {
+        const scripts = GOOGLE_TAG_SCRIPT.match(/<script\b[^>]*>/gi) ?? [];
+        expect(scripts.length).toBeGreaterThan(0);
+        for (const open of scripts) {
+            expect(open).toContain('type="text/plain"');
+            expect(open).toContain('data-cookieconsent="statistics"');
+        }
+    });
 });
 
 // Spec 090: the home page's head carries the Organization structured data, between the Cookiebot script and the
