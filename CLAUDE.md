@@ -233,7 +233,9 @@ skips `src/components/content/`.
 - Adds the Cookiebot consent script (spec 076) first in each page's `<head>`, preceded by a preconnect link for
   `https://consentcdn.cookiebot.com` (spec 086), then one small inline script. React
   rejects the whitespace that pretty-printed HTML adds between elements (hydration error #418), so that inline script
-  strips it before hydration. A second small inline script follows it: it takes focus off Cookiebot's answer buttons
+  strips it before hydration. The Google tag (spec 098, `GOOGLE_TAG_SCRIPT` in `scripts/format-html.ts`) goes in every
+  page's `<head>` right after the Cookiebot script, which must stay first, and before the structured data; Cookiebot's
+  automatic blocking holds it until the visitor consents. A second small inline script follows the first one: it takes focus off Cookiebot's answer buttons
   on click, so Cookiebot's `aria-hidden` on the closing dialog does not trigger Chrome's "Blocked aria-hidden on an
   element because its descendant retained focus" warning. A third one (spec 082) moves Cookiebot's dialog elements
   (ids starting `CybotCookiebot`), which Cookiebot adds at the start of `<body>`, to the end of it, once the browser has finished receiving the page. Next.js puts a hidden

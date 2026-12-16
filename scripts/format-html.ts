@@ -40,6 +40,17 @@ export const COOKIEBOT_SCRIPT =
     'data-cbid="ba75dc6a-d85e-4740-891e-dd0cc31a62dd" data-blockingmode="auto" type="text/javascript"></script>';
 
 /**
+ * The Google tag (spec 098). It goes in every page's <head> right after the Cookiebot script, which must stay first,
+ * and before the structured data. Cookiebot's automatic blocking holds it until the visitor consents.
+ */
+export const GOOGLE_TAG_SCRIPT = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NJ759Q5R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>`;
+
+/**
  * The Organization structured data for the home page (spec 090). The `JsonLD` component is rendered to a string here,
  * at build time, because a script rendered by a React page lands in the body, and this block belongs in <head>.
  */
@@ -368,6 +379,7 @@ export function assertSameDom(original: string, formatted: string, file: string,
         .replace(COOKIEBOT_DIALOG_SCRIPT, "")
         .replace(COOKIEBOT_FOCUS_SCRIPT, "")
         .replace(WHITESPACE_SCRIPT, "")
+        .replace(GOOGLE_TAG_SCRIPT, "")
         .replace(COOKIEBOT_SCRIPT, "")
         .replace(COOKIEBOT_PRECONNECT, "");
     const after = extractRegions(jsonLD.reduce((html, block) => html.replace(block, ""), withoutAdded));
@@ -496,7 +508,7 @@ export async function formatHtml(
     formatted = formatted.replace(
         /<head>\s*/,
         () =>
-            `<head>${COOKIEBOT_PRECONNECT}${COOKIEBOT_SCRIPT}${jsonLD}${WHITESPACE_SCRIPT}${COOKIEBOT_FOCUS_SCRIPT}${COOKIEBOT_DIALOG_SCRIPT}`,
+            `<head>${COOKIEBOT_PRECONNECT}${COOKIEBOT_SCRIPT}${GOOGLE_TAG_SCRIPT}${jsonLD}${WHITESPACE_SCRIPT}${COOKIEBOT_FOCUS_SCRIPT}${COOKIEBOT_DIALOG_SCRIPT}`,
     );
 
     // 7. Prove the DOM is the same.
