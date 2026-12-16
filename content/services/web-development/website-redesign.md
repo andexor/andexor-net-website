@@ -9,6 +9,7 @@ image_alt: a laptop showing source code with a browser window floating beside it
 image_created: 2026-09-29
 image_modified: 2026-10-23
 cta_heading: Get a fresh, new look for the website you already have.
+draft: true
 ---
 
 # Website Redesign
