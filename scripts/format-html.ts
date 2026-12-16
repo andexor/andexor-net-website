@@ -41,10 +41,12 @@ export const COOKIEBOT_SCRIPT =
 
 /**
  * The Google tag (spec 098). It goes in every page's <head> right after the Cookiebot script, which must stay first,
- * and before the structured data. Cookiebot's automatic blocking holds it until the visitor consents.
+ * and before the structured data. Both scripts are type="text/plain" with data-cookieconsent="statistics" (issue #155),
+ * so the browser never runs them and Cookiebot activates them only after the visitor accepts statistics cookies.
+ * Automatic blocking alone did not hold the tag.
  */
-export const GOOGLE_TAG_SCRIPT = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NJ759Q5R"></script>
-<script>
+export const GOOGLE_TAG_SCRIPT = `<script type="text/plain" data-cookieconsent="statistics" async src="https://www.googletagmanager.com/gtm.js?id=GTM-NJ759Q5R"></script>
+<script type="text/plain" data-cookieconsent="statistics">
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());

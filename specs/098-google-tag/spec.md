@@ -36,8 +36,9 @@ page the build writes gets it, with no per-page setup and no change to the Markd
    (home page and content pages) follows the tag.
 3. **Given** a visitor with no saved cookie choice,
    **When** the page loads,
-   **Then** Cookiebot's automatic blocking holds the tag until the visitor consents, and the page hydrates with no
-   React error #418.
+   **Then** the tag does not run until the visitor accepts statistics cookies (both scripts are `type="text/plain"`
+   with `data-cookieconsent="statistics"`, issue #155; automatic blocking alone let it load early), and the page
+   hydrates with no React error #418.
 
 ## Requirements *(mandatory)*
 
