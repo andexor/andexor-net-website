@@ -32,6 +32,22 @@ BUST="ci=$(date +%s)"
 # Tests point this at a made-up rules file.
 HEADERS_FILE="${HEADERS_FILE:-${ROOT}/public/_headers}"
 
+# The URL path a content file is served at: a folder's index.md is the folder's own address, never /index.
+route_of() {
+    local route="${1#"${ROOT}"/content/}"
+    route="${route%.md}"
+    route="${route%index}"
+    route="${route%/}"
+    echo "/${route}"
+}
+
+# Tests set this to print the content routes and stop, with no network.
+if [[ -n "${PRINT_CONTENT_ROUTES:-}" ]]; then
+    while IFS= read -r -d '' file; do route_of "${file}"; done \
+        < <(find "${ROOT}/content" -type f -name '*.md' ! -name README.md -print0)
+    exit 0
+fi
+
 BODY_FILE=$(mktemp)
 HEADER_FILE=$(mktemp)
 trap 'rm -f "${BODY_FILE}" "${HEADER_FILE}"' EXIT
@@ -63,8 +79,7 @@ CANDIDATES=("/")
 while IFS= read -r -d '' file; do CANDIDATES+=("/${file#"${ROOT}"/public/}"); done \
     < <(find "${ROOT}/public" -type f ! -name _headers ! -name _redirects -print0)
 while IFS= read -r -d '' file; do
-    route="${file#"${ROOT}"/content/}"
-    CANDIDATES+=("/${route%.md}")
+    CANDIDATES+=("$(route_of "${file}")")
 done < <(find "${ROOT}/content" -type f -name '*.md' ! -name README.md -print0)
 if [[ -d "${ROOT}/out" ]]; then
     while IFS= read -r -d '' file; do CANDIDATES+=("/${file#"${ROOT}"/out/}"); done \
@@ -134,8 +149,7 @@ for ((i = 1; i <= ATTEMPTS; i++)); do
     FAILED=0
     check_path "/" 200 || FAILED=1
     while IFS= read -r -d '' file; do
-        route="${file#"${ROOT}"/content/}"
-        check_path "/${route%.md}" 200 || FAILED=1
+        check_path "$(route_of "${file}")" 200 || FAILED=1
     done < <(find "${ROOT}/content" -type f -name '*.md' ! -name README.md -print0)
     while IFS= read -r -d '' file; do
         check_path "/${file#"${ROOT}"/public/}" 200 any || FAILED=1
