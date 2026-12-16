@@ -31,8 +31,8 @@ function entry(loc: string, date?: string): string {
     return lines.join("\n");
 }
 
-const pages = listContentSlugs()
-    .map((slug) => slug.join("/"))
+// `web-development.md` and `web-development/index.md` are the same address, and a sitemap lists each address once.
+const pages = [...new Set(listContentSlugs().map((slug) => slug.join("/")))]
     .sort()
     .map((route) => {
         // `folder/index.md` is the page at `/folder`.
