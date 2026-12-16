@@ -41,12 +41,8 @@ route_of() {
     echo "/${route}"
 }
 
-# Tests set this to print the content routes and stop, with no network.
-if [[ -n "${PRINT_CONTENT_ROUTES:-}" ]]; then
-    while IFS= read -r -d '' file; do route_of "${file}"; done \
-        < <(find "${ROOT}/content" -type f -name '*.md' ! -name README.md -print0)
-    exit 0
-fi
+# shellcheck source=content-lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/content-lib.sh"
 
 BODY_FILE=$(mktemp)
 HEADER_FILE=$(mktemp)
@@ -79,7 +75,7 @@ CANDIDATES=("/")
 while IFS= read -r -d '' file; do CANDIDATES+=("/${file#"${ROOT}"/public/}"); done \
     < <(find "${ROOT}/public" -type f ! -name _headers ! -name _redirects -print0)
 while IFS= read -r -d '' file; do
-    CANDIDATES+=("$(route_of "${file}")")
+    is_draft "${file}" || CANDIDATES+=("$(route_of "${file}")")
 done < <(find "${ROOT}/content" -type f -name '*.md' ! -name README.md -print0)
 if [[ -d "${ROOT}/out" ]]; then
     while IFS= read -r -d '' file; do CANDIDATES+=("/${file#"${ROOT}"/out/}"); done \
@@ -149,6 +145,7 @@ for ((i = 1; i <= ATTEMPTS; i++)); do
     FAILED=0
     check_path "/" 200 || FAILED=1
     while IFS= read -r -d '' file; do
+        is_draft "${file}" && continue
         check_path "$(route_of "${file}")" 200 || FAILED=1
     done < <(find "${ROOT}/content" -type f -name '*.md' ! -name README.md -print0)
     while IFS= read -r -d '' file; do

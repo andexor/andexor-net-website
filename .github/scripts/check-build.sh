@@ -10,6 +10,9 @@
 
 set -uo pipefail
 
+# shellcheck source=content-lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/content-lib.sh"
+
 MISSING=0
 need() {
     if [[ ! -f "out/$1" ]]; then
@@ -28,6 +31,7 @@ while IFS= read -r -d '' file; do
 done < <(find public -type f -print0)
 
 while IFS= read -r -d '' file; do
+    is_draft "${file}" && continue
     route="${file#content/}"
     route="${route%.md}"
     # A folder's index.md is built as the folder's own page (services/web-development.html), not folder/index.html.

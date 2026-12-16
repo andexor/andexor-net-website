@@ -143,6 +143,12 @@ no `CI` run (a missed GitHub event), start it by hand with `gh workflow run CI`.
 `deploy.sh` is only for a manual deploy. Workers Builds is not connected and must stay that way, or
 every push deploys twice.
 
+A script in `.github/scripts/` that lists the pages in `content/` must follow the build's own rules, or the pipeline asks
+for a page that does not exist (issues #142 and #151). A folder's `index.md` is the folder's page (`services/web.md`'s
+address and `out/services/web.html`, never `/index`), and a page with `draft: true` is not built, so the script skips
+it. Source `.github/scripts/content-lib.sh` (`is_draft`) rather than copying the test. Checkers have no tests of their
+own (Tests, below), so keep this rule instead.
+
 Playwright e2e tests (`npm run test:e2e`) build the site and serve `out/` with `server.ts`
 (production mode), not `next dev`, because dev cannot serve the static-export 404 page. Port 3000
 must be free, or Playwright will reuse whatever is listening there.
