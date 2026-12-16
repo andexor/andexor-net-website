@@ -29,7 +29,9 @@ done < <(find public -type f -print0)
 
 while IFS= read -r -d '' file; do
     route="${file#content/}"
-    need "${route%.md}.html" "${file}"
+    route="${route%.md}"
+    # A folder's index.md is built as the folder's own page (services/web-development.html), not folder/index.html.
+    need "${route%/index}.html" "${file}"
 done < <(find content -type f -name '*.md' ! -name README.md -print0)
 
 need robots.txt content/
