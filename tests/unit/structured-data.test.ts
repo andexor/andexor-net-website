@@ -56,7 +56,6 @@ interface Rights {
     width: number;
     height: number;
     copyrightNotice: string;
-    license: string;
     creator: { "@id": string };
     copyrightHolder: { "@id": string };
     representativeOfPage: boolean;
@@ -113,7 +112,8 @@ describe("getContentStructuredData", () => {
         expect(picture.creator["@id"]).toBe("https://andexor.net/#organization");
         expect(picture.copyrightHolder["@id"]).toBe("https://andexor.net/#organization");
         expect(picture.copyrightNotice).toMatch(/^© \d{4} Andexor Network, Inc\. All rights reserved\.$/);
-        expect(picture.license).toMatch(/^https:\/\/andexor\.net\/company\/terms-of-service#/);
+        // Issue #157: the images are not for licensing, so no license (Search Console then asks for acquireLicensePage).
+        expect(picture).not.toHaveProperty("license");
         expect(byType(blocks, "Service")!.image["@id"]).toBe(picture["@id"]);
     });
 

@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { CONTENT_DIR, getContentPage, type ContentPage } from "@/lib/content";
-import { COPYRIGHT_NOTICE, COPYRIGHT_YEAR, IMAGE_LICENSE_URL, IMAGE_OWNER } from "@/lib/image-rights";
+import { COPYRIGHT_NOTICE, COPYRIGHT_YEAR, IMAGE_OWNER } from "@/lib/image-rights";
 import { NOT_FOUND_IMAGE } from "@/lib/not-found-image";
 import organization from "@/lib/schema/organization.json";
 import website from "@/lib/schema/website.json";
@@ -79,7 +79,6 @@ function imageObject(source: ImageSource, id: string | null, publicDir: string):
         creditText: IMAGE_OWNER,
         copyrightNotice: COPYRIGHT_NOTICE,
         copyrightYear: COPYRIGHT_YEAR,
-        license: IMAGE_LICENSE_URL,
     };
 }
 
