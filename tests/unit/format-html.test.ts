@@ -3,7 +3,13 @@
 // Author: Ed Jenkins <ed@andexor.net>
 
 import { describe, expect, it } from "vitest";
-import { COOKIEBOT_SCRIPT, WHITESPACE_SCRIPT, addPrivacyComments, formatHtml } from "../../scripts/format-html";
+import {
+    COOKIEBOT_SCRIPT,
+    GOOGLE_TAG_SCRIPT,
+    WHITESPACE_SCRIPT,
+    addPrivacyComments,
+    formatHtml,
+} from "../../scripts/format-html";
 import organization from "../../src/lib/schema/organization.json";
 import person from "../../src/lib/schema/ed.json";
 import website from "../../src/lib/schema/website.json";
@@ -55,6 +61,25 @@ describe("addPrivacyComments", () => {
         expect(() => addPrivacyComments(page(`${DO_NOT_SELL}${PRIVACY}${PRIVACY}`), "twice.html")).toThrow(
             "twice.html",
         );
+    });
+});
+
+// Spec 098: every page's head carries the Google tag right after the Cookiebot script, which stays first, and ahead of
+// the structured data, whether or not a page has any.
+describe("Google tag", () => {
+    const page =
+        '<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><title>T</title></head><body><p>Hi</p></body></html>';
+
+    it.each([
+        ["a page with no structured data", undefined],
+        ["the home page", true],
+    ])("is after the Cookiebot script and before the structured data on %s", async (_name, jsonLD) => {
+        const output = await formatHtml(page, "index.html", { jsonLD });
+        const tag = output.indexOf(GOOGLE_TAG_SCRIPT);
+        expect(tag).toBeGreaterThan(output.indexOf(COOKIEBOT_SCRIPT));
+        expect(tag).toBeLessThan(output.indexOf(WHITESPACE_SCRIPT));
+        if (jsonLD) expect(tag).toBeLessThan(output.indexOf('<script type="application/ld+json">'));
+        expect(output.split(GOOGLE_TAG_SCRIPT).length - 1).toBe(1);
     });
 });
 
