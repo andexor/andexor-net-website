@@ -84,7 +84,7 @@ describe("Google tag", () => {
 
     // Issue #155: no Google script may run before consent.
     it("holds every script until the visitor consents to statistics", () => {
-        const scripts = GOOGLE_TAG_SCRIPT.match(/<script\b[^>]*>/g) ?? [];
+        const scripts = GOOGLE_TAG_SCRIPT.match(/<script\b[^>]*>/gi) ?? [];
         expect(scripts.length).toBeGreaterThan(0);
         for (const open of scripts) {
             expect(open).toContain('type="text/plain"');
