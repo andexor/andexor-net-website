@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     // Every unknown address is served by this page, so keep them out of search
     // results (spec 030). Renders <meta name="robots" content="noindex, nofollow">.
     robots: { index: false, follow: false },
+    alternates: { canonical: null },
 };
 
 // Replaces the framework's default 404, which injects its own light

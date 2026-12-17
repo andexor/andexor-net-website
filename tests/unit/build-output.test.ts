@@ -116,6 +116,20 @@ describe.skipIf(!fs.existsSync(OUT))("built site", () => {
         }
     });
 
+    // Issue 165: every indexable page names its own address, so the .html, trailing-slash, and preview-host copies
+    // are not indexed as duplicates. The Page not found page has none.
+    it("gives every page except Page not found a canonical link to its own address", () => {
+        for (const file of files.filter((name) => name.endsWith(".html"))) {
+            const links = [...read(file).matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+            if (file === "out/404.html" || file === "out/_not-found.html") {
+                expect(links, file).toEqual([]);
+                continue;
+            }
+            const route = file.replace(/^out\//, "").replace(/(^|\/)index\.html$|\.html$/, "");
+            expect(links, file).toEqual([`https://andexor.net${route ? `/${route}` : ""}`]);
+        }
+    });
+
     it("keeps the site's own script code in a readable file of its own", () => {
         const siteScripts = files.filter((file) => fileGroup(file) === "built-site-js");
         expect(siteScripts, "a site-*.js chunk").not.toEqual([]);
