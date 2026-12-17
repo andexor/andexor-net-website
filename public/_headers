@@ -36,8 +36,11 @@
 /mstile-*
   Cache-Control: public, max-age=2592000
 
+# Not pages: keep them out of the search index. Do not disallow them in robots.txt, or crawlers never see this header.
 /site.webmanifest
   Cache-Control: public, max-age=2592000
+  X-Robots-Tag: noindex
 
 /browserconfig.xml
   Cache-Control: public, max-age=2592000
+  X-Robots-Tag: noindex
