@@ -9,11 +9,16 @@ import { CookiebotEscape } from "@/components/marketing/CookiebotEscape";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "../styles/globals.css";
+import organization from "@/lib/schema/organization.json";
 
 // Spec 042: the stylesheet is imported above, so FontAwesome must not inject its own at runtime.
 config.autoAddCss = false;
 
 export const metadata: Metadata = {
+    // Issue 165: relative canonical links resolve against the production address, also on a preview host.
+    metadataBase: new URL(organization.url),
+    // The home page's; a content page sets its own, and the not-found page none.
+    alternates: { canonical: "/" },
     // The defaults are the home page's (specs 028, 029): the title and meta
     // description are both the headline text.
     // The not-found page and the content pages set their own.

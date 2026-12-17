@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     if (!page) return {};
     return {
         title: page.title,
+        alternates: { canonical: `/${page.slug.join("/")}` },
         ...(page.description ? { description: page.description } : {}),
     };
 }
