@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import webPage from "@/lib/schema/webpage.json";
 import { getContentStructuredData, getNotFoundStructuredData } from "@/lib/structured-data";
 
 // Structured data for content pages: the Service, BreadcrumbList, and FAQPage blocks made from a page.
@@ -195,5 +196,12 @@ describe("getNotFoundStructuredData", () => {
         expect(blocks[0].copyrightHolder).toMatchObject({ "@type": "Organization" });
         expect(blocks[0].copyrightNotice).toEqual(expect.stringContaining("Andexor Network, Inc."));
         expect(blocks[0].width).toBeGreaterThan(0);
+    });
+});
+
+describe("static image structured data", () => {
+    // Issue #161: the logo in webpage.json had a license, so Search Console asked for acquireLicensePage.
+    it("has no license on any image", () => {
+        expect(JSON.stringify(webPage)).not.toContain('"license"');
     });
 });
