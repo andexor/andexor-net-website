@@ -89,8 +89,7 @@
             },
             "creditText": "Andexor Network, Inc.",
             "copyrightNotice": "© 2026 Andexor Network, Inc. All rights reserved.",
-            "copyrightYear": 2026,
-            "license": "https://andexor.net/company/terms-of-service#4-intellectual-property"
+            "copyrightYear": 2026
         },
         {
             "@context": "https://schema.org",
