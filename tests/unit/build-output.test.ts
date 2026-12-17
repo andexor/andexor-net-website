@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { COOKIEBOT_PRECONNECT } from "../../scripts/format-html";
+import { COOKIEBOT_PRECONNECT, GOOGLE_TAG_SCRIPT } from "../../scripts/format-html";
 import { fileGroup, isMinified } from "../../scripts/site-files";
 import organization from "../../src/lib/schema/organization.json";
 import person from "../../src/lib/schema/ed.json";
@@ -32,6 +32,13 @@ function builtFiles(): string[] {
     };
     walk(OUT);
     return found;
+}
+
+// The head's order is Cookiebot, then the Google tag (spec 098), then the structured data.
+function afterCookiebotAndGoogleTag(html: string): string {
+    const cookiebot = html.indexOf('<script id="Cookiebot"');
+    const rest = html.slice(html.indexOf("</script>", cookiebot) + "</script>".length);
+    return rest.startsWith(GOOGLE_TAG_SCRIPT) ? rest.slice(GOOGLE_TAG_SCRIPT.length) : rest;
 }
 
 describe.skipIf(!fs.existsSync(OUT))("built site", () => {
@@ -71,13 +78,11 @@ describe.skipIf(!fs.existsSync(OUT))("built site", () => {
     // Spec 090: the home page's head carries the Organization structured data right after the Cookiebot script.
     // Specs 090 and 091: the home page's head carries the Organization and Person structured data right after the
     // Cookiebot script, in that order.
-    it("puts the Organization and Person structured data in the home page head, right after the Cookiebot script", () => {
+    it("puts the Organization and Person structured data in the home page head, right after the Cookiebot script and the Google tag", () => {
         const html = read("out/index.html");
         const open = '<script type="application/ld+json">';
         expect(html.split(open).length - 1, "four blocks").toBe(4);
-        const cookiebot = html.indexOf('<script id="Cookiebot"');
-        const cookiebotEnd = html.indexOf("</script>", cookiebot) + "</script>".length;
-        expect(html.slice(cookiebotEnd).startsWith(open), "block directly after Cookiebot").toBe(true);
+        expect(afterCookiebotAndGoogleTag(html).startsWith(open), "block directly after Cookiebot").toBe(true);
         const [organizationBlock, personBlock, websiteBlock, webPageBlock] = html
             .split(open)
             .slice(1)
@@ -106,9 +111,7 @@ describe.skipIf(!fs.existsSync(OUT))("built site", () => {
             if (file === "out/404.html") expect(types, file).toEqual(["ImageObject"]);
             else if (blocks.length > 0) expect(types, file).toContain("BreadcrumbList");
             if (blocks.length > 0) {
-                const cookiebot = html.indexOf('<script id="Cookiebot"');
-                const cookiebotEnd = html.indexOf("</script>", cookiebot) + "</script>".length;
-                expect(html.slice(cookiebotEnd).startsWith(open), file).toBe(true);
+                expect(afterCookiebotAndGoogleTag(html).startsWith(open), file).toBe(true);
             }
         }
     });
