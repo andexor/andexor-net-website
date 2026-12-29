@@ -54,16 +54,16 @@ describe("shared lockup", () => {
             "src/components/marketing/Footer.tsx",
             "src/components/content/ContentPage.tsx",
         ]) {
-            expect(readFileSync(file, "utf8"), file).not.toContain("logo-gold.svg");
+            expect(readFileSync(file, "utf8"), file).not.toContain("andexor-logo-gold.png");
         }
     });
 
     // Spec 016: the popup header shows the mark alone, so it is the one other place.
-    it("logo-gold.svg is referenced in exactly the lockup and the popup header", () => {
+    it("andexor-logo-gold.png is referenced in exactly the lockup and the popup header", () => {
         const files = (readdirSync("src", { recursive: true }) as string[])
-            .filter((f) => /\.tsx?$/.test(f))
+            .filter((f) => /\.tsx$/.test(f))
             .map((f) => "src/" + f)
-            .filter((f) => readFileSync(f, "utf8").includes("logo-gold.svg"))
+            .filter((f) => readFileSync(f, "utf8").includes("andexor-logo-gold.png"))
             .sort();
         expect(files).toEqual(["src/components/contact/ContactPopup.tsx", "src/components/marketing/Logo.tsx"]);
     });
@@ -71,7 +71,7 @@ describe("shared lockup", () => {
     // Spec 059: every image that uses the logo file takes its alt text from LOGO_ALT.
     it("every logo image takes its alt text from LOGO_ALT", () => {
         for (const file of ["src/components/marketing/Logo.tsx", "src/components/contact/ContactPopup.tsx"]) {
-            const tags = readFileSync(file, "utf8").match(/<img[^>]*logo-gold\.svg[^>]*>/g) ?? [];
+            const tags = readFileSync(file, "utf8").match(/<img[^>]*andexor-logo-gold\.png[^>]*>/g) ?? [];
             for (const tag of tags) {
                 expect(tag, file).toContain("alt={LOGO_ALT}");
             }

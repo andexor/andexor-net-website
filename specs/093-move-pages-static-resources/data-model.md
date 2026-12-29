@@ -60,8 +60,8 @@ Validation rules (enforced by the redirect-list unit test):
 | Folder                 | Files                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------- |
 | `public/static/fonts/` | play-400.woff2, play-700.woff2, roboto-variable.woff2, source-code-pro-variable.woff2            |
-| `public/static/images/`| 404.png, about-2.png, about-us.png, agentic-systems.png, city-grid.svg, cookies.png, cost-reduction.png, growth-marketing.png, lead-generation.png, privacy.png, process-re-engineering.png, security.png, technical-seo.png, terms.png, web-development.png, web-hosting.png |
-| `public/static/logo/`  | andexor-logo.svg, logo-gold.svg, logo-outline.svg                                                 |
+| `public/static/images/`| 404.png, about-us.png, agentic-systems.png, city-grid.svg, cookies.png, cost-reduction.png, growth-marketing.png, lead-generation.png, privacy.png, process-re-engineering.png, security.png, technical-seo.png, terms.png, web-development.png, web-hosting.png |
+| `public/static/logo/`  | andexor-logo.svg, logo-gold.svg                                                 |
 
 ## Redirect rule
 

@@ -19,10 +19,10 @@ const OWNER_SENTENCE = IMAGE_OWNER.endsWith(".") ? IMAGE_OWNER : `${IMAGE_OWNER}
 export const COPYRIGHT_NOTICE = `© ${COPYRIGHT_YEAR} ${OWNER_SENTENCE} All rights reserved.`;
 
 /** The terms that say how the site's images may be used: Section 4 of the Terms of Service. */
-export const IMAGE_LICENSE_URL = `${organization.url}company/terms-of-service#4-intellectual-property`;
+export const IMAGE_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en";
 
 /** The tool the images were made with, recorded in the file metadata. */
-export const IMAGE_TOOL = "recraft.ai";
+export const IMAGE_TOOL = "Gemini Notebook";
 
 /** IPTC's name for an image that an AI model made from a prompt. */
 export const DIGITAL_SOURCE_TYPE = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia";

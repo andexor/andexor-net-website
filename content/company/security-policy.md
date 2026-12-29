@@ -4,17 +4,58 @@ description: Security Policy
 layout: cards
 section: company
 eyebrow: Company
-image: /static/images/security.png
-image_alt: Security Policy document with a shield
-image_created: 2026-10-10
-image_modified: 2026-10-10
+image: /static/images/andexor_security_policy_isometric_transparent.png
+image_alt: a Security Policy document
+image_created: 2026-12-29
+image_modified: 2026-12-29
 ---
 
 <!--
 
-Here is the prompt I used to create public/images/security.png using recraft.ai:
+Here is the prompt I used to create
+public/images/andexor_security_policy_isometric_transparent.png
+using Gemini Notebook:
 
-Please create a modern 3D isometric icon illustration that represents a Security Policy document with a shield.
+Please create a modern 3D isometric icon illustration
+with a transparent background
+that represents a Security Policy document.
+Let it have a title called "Security",
+followed by placeholder lines of text.
+Make sure the orientation of the document
+runs from bottom-left to top-right.
+No jagged white lines!
+Basically identical to
+andexor_terms_of_service_isometric_transparent_v6.png,
+but with "Security" for the document title.
+Embed the following metadata in it.
+
+### EXIF Tags (Basic Compatibility)
+
+* **ImageDescription**: "a Security Policy document"
+* **Artist**: "Andexor Network, Inc."
+* **Copyright**: "© 2026 Andexor Network, Inc. All rights reserved."
+* **DateTime**: `2026:12:29 01:54:00`
+* **Software**: "Gemini Notebook"
+
+### XMP And IPTC Core Tags (SEO, Licensing, And Asset Management)
+
+Embedded in the PNG's `XML:com.adobe.xmp` chunk:
+
+* **dc:title** *(Title)*: "Andexor Network Security Policy Icon"
+* **dc:description** *(Description)*: "a Security Policy document"
+* **dc:subject** *(Keywords)*: "Andexor", "Andexor Network", "security", "policy", "security policy"
+* **dc:creator** *(Creator)*: "Andexor Network, Inc."
+* **dc:rights** *(Copyright Notice)*: "© 2026 Andexor Network, Inc. All rights reserved."
+* **photoshop:Credit**: "Andexor Network, Inc."
+* **xmpRights:Marked**: `True`
+* **xmpRights:WebStatement**: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+* **Iptc4xmpExt:DigitalSourceType**: `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`
+* **plus:Licensor** *(Licensor object)*:
+  * **plus:LicensorURL** *(Licensor URL)*: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+
+My company's colors are defined as follows:
+The primary color is called Andexor Blue (#002855).
+The accent color is called Old Gold (#EAAA00).
 
 -->
 

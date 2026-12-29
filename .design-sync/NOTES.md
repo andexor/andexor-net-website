@@ -14,7 +14,7 @@
   content-page plumbing are left out too.
 - `.design-sync/site.css` mirrors `src/styles/globals.css` with three changes: fonts declared with relative paths (the
   bundler inlines them as data URLs) and the font variables set unconditionally, because the site's `fonts.css` hides
-  `<body>` until the loader script in `layout.tsx` runs; the Logo image (`/logo/logo-gold.svg`, an absolute path that
+  `<body>` until the loader script in `layout.tsx` runs; the Logo image (`/static/logo/andexor-logo-gold.png`, an absolute path that
   does not exist in Claude Design) supplied with `.an-logo-mark { content: url(...) }`; `content.css` and `cards.css`
   left out (absolute `/images/` URL, and no synced component uses them).
 - There is no `.d.ts` tree (no `types` in package.json), so every component's props are hand-written in
@@ -37,7 +37,7 @@
   is added, renamed, or removed there, update it here or the design agent codes against a stale API.
 - `.design-sync/site.css` duplicates the import list and the `@font-face` rules of `src/styles/globals.css` and
   `fonts.css`. A new stylesheet, a renamed font file, or a new font must be mirrored here.
-- The Logo image shim depends on the class `an-logo-mark` and the file `public/logo/logo-gold.svg`.
+- The Logo image shim depends on the class `an-logo-mark` and the file `public/static/logo/andexor-logo-gold.png`.
 - Footer and Services render the site's live copy (link lists, service data); their previews change whenever that
   copy does, which re-grades them.
 - `.design-sync/conventions.md` names tokens and classes; re-validate them against the build after token changes.

@@ -53,7 +53,7 @@
         "@type": "Organization",
         "@id": "https://andexor.net/#organization",
         "name": "Andexor Network",
-        "logo": "https://andexor.net/static/logo/logo-gold.svg",
+        "logo": "https://andexor.net/static/logo/andexor-logo-gold.png",
         "sameAs": ["https://www.linkedin.com/company/andexor/", "https://x.com/andexor", "https://github.com/andexor"],
         "url": "https://andexor.net/"
     },

@@ -4,18 +4,51 @@ description: Technical SEO
 layout: cards
 section: technical
 eyebrow: Technical Services
-image: /static/images/technical-seo.png
+image: /static/images/andexor_seo_audit_isometric_transparent_v6.png
 image_alt: an SEO audit report
-image_created: 2026-09-30
-image_modified: 2026-09-30
+image_created: 2026-12-24
+image_modified: 2026-12-26
 cta_heading: Let's discuss how buyers are finding you now. And how to be more visible.
 ---
 
 <!--
 
-Here is the prompt I used to create public/images/web-hosting.png using recraft.ai:
+Here is the prompt I used to create
+public/images/andexor_seo_audit_isometric_transparent_v6.png
+using Gemini Notebook:
 
-Please create a modern 3D isometric icon illustration that represents Technical SEO. Depict that in a way that non-technical users can understand it and without using the word "SEO" in the image.
+Please create a modern 3D isometric icon illustration
+with a transparent background that represents
+an SEO Audit Report.
+Embed the following metadata in it.
+
+### EXIF Tags (Basic Compatibility)
+
+* **ImageDescription**: "an SEO Audit Report"
+* **Artist**: "Andexor Network, Inc."
+* **Copyright**: "© 2026 Andexor Network, Inc. All rights reserved."
+* **DateTime**: `2026:12:24 17:35:00`
+* **Software**: "Gemini Notebook"
+
+### XMP And IPTC Core Tags (SEO, Licensing, And Asset Management)
+
+Embedded in the PNG's `XML:com.adobe.xmp` chunk:
+
+* **dc:title** *(Title)*: "Andexor Network Technical SEO Services Icon"
+* **dc:description** *(Description)*: "an SEO Audit Report"
+* **dc:subject** *(Keywords)*: "Andexor", "Andexor Network", "SEO", "technical SEO"
+* **dc:creator** *(Creator)*: "Andexor Network, Inc."
+* **dc:rights** *(Copyright Notice)*: "© 2026 Andexor Network, Inc. All rights reserved."
+* **photoshop:Credit**: "Andexor Network, Inc."
+* **xmpRights:Marked**: `True`
+* **xmpRights:WebStatement**: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+* **Iptc4xmpExt:DigitalSourceType**: `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`
+* **plus:Licensor** *(Licensor object)*:
+  * **plus:LicensorURL** *(Licensor URL)*: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+
+My company's colors are defined as follows:
+The primary color is called Andexor Blue (#002855).
+The accent color is called Old Gold (#EAAA00).
 
 -->
 

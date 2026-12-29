@@ -13,7 +13,7 @@ import {
 import organization from "../../src/lib/schema/organization.json";
 import person from "../../src/lib/schema/ed.json";
 import website from "../../src/lib/schema/website.json";
-import webPage from "../../src/lib/schema/webpage.json";
+import webPage from "../../src/lib/schema/webpage";
 
 // Spec 040: apostrophes and double quotes are written as the plain characters, not as the escapes React writes.
 describe("plain quotes", () => {

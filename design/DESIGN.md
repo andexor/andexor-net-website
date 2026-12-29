@@ -125,7 +125,6 @@ Three families, all Google Fonts (self-host before production):
 - **No emoji anywhere.** The mono `>>` prefix is the brand's textual "icon" for eyebrows.
 - **Logo:** bespoke BIMI-compliant 96×96 SVG combining the AND gate (D-body) and XOR gate (double back-curve).
   - `assets/logo/andexor-logo.svg` — solid Blue + Old Gold boxed mark.
-  - `assets/logo/logo-outline.svg` — line variant.
   - `assets/logo/logo-gold.svg` — **Old Gold on transparent** (for dark/photographic surfaces).
 
 ---

@@ -4,17 +4,54 @@ description: Terms Of Service
 layout: cards
 section: company
 eyebrow: Company
-image: /static/images/terms.png
-image_alt: Terms Of Service document
+image: /static/images/andexor_terms_of_service_isometric_transparent_v6.png
+image_alt: a Terms Of Service document
 image_created: 2026-10-08
 image_modified: 2026-10-08
 ---
 
 <!--
 
-Here is the prompt I used to create public/images/terms.png using recraft.ai:
+Here is the prompt I used to create
+public/images/andexor_terms_of_service_isometric_transparent_v6.png
+using Gemini Notebook:
 
-Please create a modern 3D isometric icon illustration that represents a Terms Of Service document.
+Please create a modern 3D isometric icon illustration
+with a transparent background
+that represents a Terms Of Service document.
+Let it have a title called "Terms",
+followed by placeholder lines of text.
+Make sure the orientation of the document
+runs from bottom-left to top-right.
+Embed the following metadata in it.
+
+### EXIF Tags (Basic Compatibility)
+
+* **ImageDescription**: "a Terms Of Service document"
+* **Artist**: "Andexor Network, Inc."
+* **Copyright**: "© 2026 Andexor Network, Inc. All rights reserved."
+* **DateTime**: `2026:12:27 21:16:00`
+* **Software**: "Gemini Notebook"
+
+### XMP And IPTC Core Tags (SEO, Licensing, And Asset Management)
+
+Embedded in the PNG's `XML:com.adobe.xmp` chunk:
+
+* **dc:title** *(Title)*: "Andexor Network Terms Of Service Icon"
+* **dc:description** *(Description)*: "a Terms Of Service document"
+* **dc:subject** *(Keywords)*: "Andexor", "Andexor Network", "terms", "terms of service"
+* **dc:creator** *(Creator)*: "Andexor Network, Inc."
+* **dc:rights** *(Copyright Notice)*: "© 2026 Andexor Network, Inc. All rights reserved."
+* **photoshop:Credit**: "Andexor Network, Inc."
+* **xmpRights:Marked**: `True`
+* **xmpRights:WebStatement**: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+* **Iptc4xmpExt:DigitalSourceType**: `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`
+* **plus:Licensor** *(Licensor object)*:
+  * **plus:LicensorURL** *(Licensor URL)*: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+
+My company's colors are defined as follows:
+The primary color is called Andexor Blue (#002855).
+The accent color is called Old Gold (#EAAA00).
 
 -->
 

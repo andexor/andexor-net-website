@@ -230,8 +230,8 @@ export function ContactPopup({ open, onClose, sourcePath = "/", onSubmit = sendC
             <div ref={panelRef} className="an-contact-panel" onClick={(event) => event.stopPropagation()}>
                 <div className="an-contact-header">
                     <div aria-hidden="true" className="an-contact-header__glow" />
-                    {/* eslint-disable-next-line @next/next/no-img-element -- static SVG asset, no next/image optimization needed for static export */}
-                    <img src="/static/logo/logo-gold.svg" alt={LOGO_ALT} className="an-contact-header__logo" />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- static image, no next/image optimization needed for static export */}
+                    <img src="/static/logo/andexor-logo-gold.png" alt={LOGO_ALT} className="an-contact-header__logo" />
                     <div className="an-contact-header__title">Contact Us</div>
                     <button onClick={onClose} aria-label="Close" className="an-contact-header__close">
                         <FontAwesomeIcon icon={faSquareX} aria-hidden="true" />

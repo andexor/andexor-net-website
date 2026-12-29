@@ -4,17 +4,50 @@ description: Andexor Network was founded in Atlanta in 2010 by Ed Jenkins to hel
 layout: cards
 section: company
 eyebrow: Company
-image: /static/images/about-us.png
-image_alt: a building with employees and a heart
-image_created: 2026-09-30
-image_modified: 2026-09-30
+image: /static/images/andexor_about_us_isometric_transparent_v2.png
+image_alt: about us
+image_created: 2026-12-27
+image_modified: 2026-12-27
 ---
 
 <!--
 
-Here is the prompt I used to create public/images/about-us.png using recraft.ai:
+Here is the prompt I used to create
+public/images/andexor_about_us_isometric_transparent_v2.png
+using Gemini Notebook:
 
-Please create a modern 3D isometric icon illustration that would be appropriate for an "About Us" page.
+Please create a modern 3D isometric icon illustration
+with a transparent background
+that would be appropriate for an "About Us" page.
+Embed the following metadata in it.
+
+### EXIF Tags (Basic Compatibility)
+
+* **ImageDescription**: "about us"
+* **Artist**: "Andexor Network, Inc."
+* **Copyright**: "© 2026 Andexor Network, Inc. All rights reserved."
+* **DateTime**: `2026:12:27 20:44:00`
+* **Software**: "Gemini Notebook"
+
+### XMP And IPTC Core Tags (SEO, Licensing, And Asset Management)
+
+Embedded in the PNG's `XML:com.adobe.xmp` chunk:
+
+* **dc:title** *(Title)*: "Andexor Network About Us Icon"
+* **dc:description** *(Description)*: "about us"
+* **dc:subject** *(Keywords)*: "Andexor", "Andexor Network", "about us"
+* **dc:creator** *(Creator)*: "Andexor Network, Inc."
+* **dc:rights** *(Copyright Notice)*: "© 2026 Andexor Network, Inc. All rights reserved."
+* **photoshop:Credit**: "Andexor Network, Inc."
+* **xmpRights:Marked**: `True`
+* **xmpRights:WebStatement**: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+* **Iptc4xmpExt:DigitalSourceType**: `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`
+* **plus:Licensor** *(Licensor object)*:
+  * **plus:LicensorURL** *(Licensor URL)*: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+
+My company's colors are defined as follows:
+The primary color is called Andexor Blue (#002855).
+The accent color is called Old Gold (#EAAA00).
 
 -->
 

@@ -6,7 +6,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import webPage from "@/lib/schema/webpage.json";
+import { NOT_FOUND_IMAGE } from "@/lib/not-found-image";
+import webPage from "@/lib/schema/webpage";
 import { getContentStructuredData, getNotFoundStructuredData } from "@/lib/structured-data";
 
 // Structured data for content pages: the Service, BreadcrumbList, and FAQPage blocks made from a page.
@@ -151,6 +152,13 @@ describe("getContentStructuredData", () => {
         ).toBeUndefined();
     });
 
+    it("leaves out the ImageObject and every reference to it when images are off", async () => {
+        const blocks = await getContentStructuredData(["services", "web"], dir, publicDir, false);
+        expect(byType(blocks, "Service")).toBeDefined();
+        expect(byType(blocks, "ImageObject")).toBeUndefined();
+        expect(JSON.stringify(blocks)).not.toContain("#image");
+    });
+
     it("gives a page outside the services section no Service", async () => {
         expect(byType(await getContentStructuredData(["company", "about-us"], dir), "Service")).toBeUndefined();
     });
@@ -191,7 +199,7 @@ describe("getNotFoundStructuredData", () => {
         const blocks = getNotFoundStructuredData() as Record<string, unknown>[];
         expect(blocks.map((block) => block["@type"])).toEqual(["ImageObject"]);
         expect(blocks[0]["@id"]).toBeUndefined();
-        expect(blocks[0].contentUrl).toBe("https://andexor.net/static/images/404.png");
+        expect(blocks[0].contentUrl).toBe(`https://andexor.net${NOT_FOUND_IMAGE.src}`);
         expect(blocks[0].creator).toMatchObject({ "@type": "Organization" });
         expect(blocks[0].copyrightHolder).toMatchObject({ "@type": "Organization" });
         expect(blocks[0].copyrightNotice).toEqual(expect.stringContaining("Andexor Network, Inc."));
@@ -200,7 +208,7 @@ describe("getNotFoundStructuredData", () => {
 });
 
 describe("static image structured data", () => {
-    // Issue #161: the logo in webpage.json had a license, so Search Console asked for acquireLicensePage.
+    // Issue #161: the logo in webpage.ts had a license, so Search Console asked for acquireLicensePage.
     it("has no license on any image", () => {
         expect(JSON.stringify(webPage)).not.toContain('"license"');
     });

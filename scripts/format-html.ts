@@ -16,7 +16,7 @@ import { JsonLD } from "../src/components/JsonLD";
 import organization from "../src/lib/schema/organization.json";
 import person from "../src/lib/schema/ed.json";
 import website from "../src/lib/schema/website.json";
-import webPage from "../src/lib/schema/webpage.json";
+import webPage from "../src/lib/schema/webpage";
 
 const TEXT_SPACE = "\uE000";
 const TEXT_NEWLINE = "\uE001";

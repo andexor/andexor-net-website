@@ -68,7 +68,8 @@ Card body.
 - `image`, `image_alt`: hero illustration from `public/static/images/`.
 - `image_created`, `image_modified`: optional. When the image was made and last changed, as an ISO 8601 date such as
   `2026-11-07` or a date and time such as `2026-11-07T10:30:00Z`. They become `dateCreated` and `dateModified` in the
-  image's structured data. A value that is not a date stops the build and names the file.
+  image's structured data, which is turned off for now (`IMAGE_STRUCTURED_DATA` in `scripts/format-site.ts`). A value
+  that is not a date still stops the build and names the file.
 - `cta_heading`: heading of the Contact Us band at the bottom of the page, between the cards and the footer. The
   band appears only on pages that have it. The button opens the same Contact Us popup as the home page. Write one
   sentence.

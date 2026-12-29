@@ -6,7 +6,7 @@
  * src/styles/globals.css, with three differences, because a design has no page loader and no /public folder:
  * - The fonts are declared with relative paths, so the bundler inlines them, and the font variables name them
  *   unconditionally. The site's fonts.css hides <body> until a loader script runs, which would leave designs blank.
- * - The logo image, which the Logo component loads from /logo/logo-gold.svg, is supplied by CSS.
+ * - The logo image, which the Logo component loads from /static/logo/andexor-logo-gold.png, is supplied by CSS.
  * - content.css (the Markdown article pages) is left out. cards.css is kept for the card-layout pages; its
  *   business-section backdrop points at /images/city-grid.svg, an absolute path the bundler cannot resolve, so
  *   the build command (buildCmd in config.json) first writes a copy to .cache/cards.css with that path made relative.
@@ -63,5 +63,5 @@ body {
 }
 
 .an-logo-mark {
-    content: url("../public/logo/logo-gold.svg");
+    content: url("../public/static/logo/andexor-logo-gold.png");
 }

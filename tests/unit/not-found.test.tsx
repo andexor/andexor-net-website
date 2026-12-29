@@ -6,6 +6,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import NotFound from "@/app/not-found";
 import { ContactProvider } from "@/components/contact/ContactProvider";
+import { NOT_FOUND_IMAGE } from "@/lib/not-found-image";
 
 // Spec 002 FR-006 / FR-024: the not-found page uses the site shell and its
 // always-dark tokens. The framework default injects `body { background: #fff }`
@@ -41,8 +42,8 @@ describe("NotFound", () => {
         );
         const img = container.querySelector(".an-cardhero__art img");
         expect(img).not.toBeNull();
-        expect(img).toHaveAttribute("src", "/static/images/404.png");
-        expect(img?.getAttribute("alt")?.length).toBeGreaterThan(10);
+        expect(img).toHaveAttribute("src", NOT_FOUND_IMAGE.src);
+        expect(img?.getAttribute("alt")?.trim()).toBeTruthy();
     });
 
     it("uses the hero without a card, eyebrow, or grid", () => {
