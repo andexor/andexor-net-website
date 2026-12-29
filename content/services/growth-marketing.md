@@ -4,18 +4,58 @@ description: Growth Marketing
 layout: cards
 section: business
 eyebrow: Business Services
-image: /static/images/growth-marketing.png
-image_alt: bar chart showing a trend of sales going up
-image_created: 2026-09-30
-image_modified: 2026-09-30
+image: /static/images/andexor_growth_marketing_isometric_transparent_v4.png
+image_alt: a bar chart showing a trend of sales going up
+image_created: 2026-12-27
+image_modified: 2026-12-27
 cta_heading: Let's expand your brand awareness in all the right channels.
 ---
 
 <!--
 
-Here is the prompt I used to create public/images/growth-marketing.png using recraft.ai:
+Here is the prompt I used to create
+public/images/andexor_growth_marketing_isometric_transparent_v4.png
+using Gemini Notebook:
 
-Please create a modern 3D isometric icon illustration that shows a chart with an upward trend, meaning that we have achieved an increase in customers or revenue.
+Please create a modern 3D isometric icon illustration
+with a transparent background with
+a bar chart showing an upward trend,
+meaning that we have achieved an increase in
+customers, revenue, or both.
+This is similar to what you did for
+andexor_cost_reduction_isometric_transparent_v3.png,
+but let's change the orientation.
+Instead of the bars starting at the top and sloping down to the right,
+let them start from the left side and slope up to the right.
+Embed the following metadata in it.
+
+### EXIF Tags (Basic Compatibility)
+
+* **ImageDescription**: "a bar chart showing a trend of sales going up"
+* **Artist**: "Andexor Network, Inc."
+* **Copyright**: "© 2026 Andexor Network, Inc. All rights reserved."
+* **DateTime**: `2026:12:27 18:20:00`
+* **Software**: "Gemini Notebook"
+
+### XMP And IPTC Core Tags (SEO, Licensing, And Asset Management)
+
+Embedded in the PNG's `XML:com.adobe.xmp` chunk:
+
+* **dc:title** *(Title)*: "Andexor Network Growth Marketing Services Icon"
+* **dc:description** *(Description)*: "a bar chart showing a trend of sales going up"
+* **dc:subject** *(Keywords)*: "Andexor", "Andexor Network", "growth", "marketing"
+* **dc:creator** *(Creator)*: "Andexor Network, Inc."
+* **dc:rights** *(Copyright Notice)*: "© 2026 Andexor Network, Inc. All rights reserved."
+* **photoshop:Credit**: "Andexor Network, Inc."
+* **xmpRights:Marked**: `True`
+* **xmpRights:WebStatement**: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+* **Iptc4xmpExt:DigitalSourceType**: `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`
+* **plus:Licensor** *(Licensor object)*:
+  * **plus:LicensorURL** *(Licensor URL)*: https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+
+My company's colors are defined as follows:
+The primary color is called Andexor Blue (#002855).
+The accent color is called Old Gold (#EAAA00).
 
 -->
 

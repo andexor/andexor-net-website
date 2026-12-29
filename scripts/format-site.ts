@@ -48,13 +48,20 @@ async function formatPage(source: string, name: string, contentData: Map<string,
     return formatHtml(addPrivacyComments(original, name), name, { jsonLD });
 }
 
+// Off: the content pages and the Page not found page get no ImageObject structured data (issue #170). Set to true to
+// bring it back. The logo's ImageObject on the home page is commented out in src/lib/schema/webpage.ts.
+const IMAGE_STRUCTURED_DATA: boolean = false;
+
 // The structured data of every content page, keyed by the built page's path (`out/services/web-hosting.html`).
 async function readContentData(): Promise<Map<string, object[]>> {
     const data = new Map<string, object[]>();
     for (const slug of listContentSlugs()) {
-        data.set(`out/${slug.join("/")}.html`, await getContentStructuredData(slug));
+        data.set(
+            `out/${slug.join("/")}.html`,
+            await getContentStructuredData(slug, undefined, undefined, IMAGE_STRUCTURED_DATA),
+        );
     }
-    data.set("out/404.html", getNotFoundStructuredData());
+    if (IMAGE_STRUCTURED_DATA) data.set("out/404.html", getNotFoundStructuredData());
     return data;
 }
 

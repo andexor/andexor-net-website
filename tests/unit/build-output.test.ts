@@ -10,7 +10,7 @@ import { fileGroup, isMinified } from "../../scripts/site-files";
 import organization from "../../src/lib/schema/organization.json";
 import person from "../../src/lib/schema/ed.json";
 import website from "../../src/lib/schema/website.json";
-import webPage from "../../src/lib/schema/webpage.json";
+import webPage from "../../src/lib/schema/webpage";
 import { MOVED_PAGES } from "./moved-pages";
 
 // Spec 038 FR-002, FR-003, FR-005, FR-006: in the built site, the site's own CSS and script code are readable and
@@ -91,6 +91,8 @@ describe.skipIf(!fs.existsSync(OUT))("built site", () => {
         expect(JSON.parse(personBlock)).toEqual(person);
         expect(JSON.parse(webPageBlock)).toEqual(webPage);
         expect(JSON.parse(websiteBlock)).toEqual(website);
+        // Issue #170: the logo's ImageObject is commented out in webpage.ts, so nothing may refer to it.
+        expect(html).not.toMatch(/"ImageObject"|#logo"/);
     });
 
     // Spec 090: the home blocks are on the home page only. A content page carries its own blocks, and any other
@@ -107,8 +109,10 @@ describe.skipIf(!fs.existsSync(OUT))("built site", () => {
             for (const block of blocks) expect(block["@context"], file).toBe("https://schema.org");
             for (const home of ["Organization", "Person", "WebSite", "WebPage"])
                 expect(types, file).not.toContain(home);
-            // The Page not found page is not indexed and has no address of its own, so it carries only its image.
-            if (file === "out/404.html") expect(types, file).toEqual(["ImageObject"]);
+            // Issue #170: image structured data is off (IMAGE_STRUCTURED_DATA in scripts/format-site.ts), and it was
+            // the only kind the Page not found page had.
+            expect(JSON.stringify(blocks), file).not.toMatch(/"ImageObject"|#image"/);
+            if (file === "out/404.html") expect(types, file).toEqual([]);
             else if (blocks.length > 0) expect(types, file).toContain("BreadcrumbList");
             if (blocks.length > 0) {
                 expect(afterCookiebotAndGoogleTag(html).startsWith(open), file).toBe(true);

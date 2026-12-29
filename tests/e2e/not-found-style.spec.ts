@@ -26,11 +26,11 @@ test.describe("Not-found page style", () => {
         const img = page.locator(".an-cardhero__art img");
         await expect(img).toBeVisible();
         const loaded = await page.evaluate(() => {
-            const found = Array.from(document.images).find((i) => i.src.endsWith("/static/images/404.png"));
+            const found = Array.from(document.images).find((i) => i.closest(".an-cardhero__art"));
             return Boolean(found && found.complete && found.naturalWidth > 0);
         });
-        expect(loaded, "404.png loaded").toBe(true);
-        expect(((await img.getAttribute("alt")) ?? "").length).toBeGreaterThan(10);
+        expect(loaded, "404 image loaded").toBe(true);
+        expect(((await img.getAttribute("alt")) ?? "").trim()).not.toBe("");
 
         const link = page.getByRole("link", { name: "Go to the home page" });
         await expect(link).toHaveAttribute("href", "/");

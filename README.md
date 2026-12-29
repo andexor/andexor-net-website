@@ -42,3 +42,12 @@ confirmation. Add `--force` after the command to skip the question in a script:
 For a quick build and deploy,
 
 > Run `./deploy.sh`
+
+## ImageObject schemas
+
+ImageObject schemas are currently disabled
+for everything but the logo.
+To enable them, set IMAGE_STRUCTURED_DATA=true
+in format-site.ts.
+
+image_created and image_modified in the Markdown files do nothing for now, but an invalid date still stops the build.

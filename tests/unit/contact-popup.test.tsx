@@ -233,13 +233,13 @@ describe("ContactPopup", () => {
         render(<ContactPopup open onClose={vi.fn()} onSubmit={delivered()} />);
         const logo = () => document.querySelector(".an-contact-header__logo");
         expect(logo()).toBeInstanceOf(HTMLImageElement);
-        expect(logo()?.getAttribute("src")).toBe("/static/logo/logo-gold.svg");
+        expect(logo()?.getAttribute("src")).toBe("/static/logo/andexor-logo-gold.png");
         expect(logo()?.getAttribute("alt")).toBe("Andexor Network logo");
 
         fillValidForm();
         fireEvent.click(screen.getByRole("button", { name: "Send" }));
         await confirmation();
-        expect(logo()?.getAttribute("src")).toBe("/static/logo/logo-gold.svg");
+        expect(logo()?.getAttribute("src")).toBe("/static/logo/andexor-logo-gold.png");
         expect(logo()?.getAttribute("alt")).toBe("Andexor Network logo");
     });
 

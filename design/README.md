@@ -119,7 +119,6 @@ Each has `<Name>.jsx` (reference implementation), `<Name>.types.ts` (props), and
 ## Assets
 - `assets/logo/andexor-logo.svg`: primary boxed mark, Blue and Old Gold, BIMI compliant
 - `assets/logo/logo-gold.svg`: Old Gold on transparent, for dark surfaces (hero, header)
-- `assets/logo/logo-outline.svg`: line variant
 - `assets/favicon/`: full favicon set with `site.webmanifest` and `browserconfig.xml`
 - Icons: Font Awesome (the site's kit, via `@fortawesome/react-fontawesome`); the UI kit reference still uses Lucide from a CDN
 

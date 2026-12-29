@@ -187,11 +187,15 @@ function faqPage(page: ContentPage, url: string, hasService: boolean): object | 
     };
 }
 
-/** The structured data blocks for a content page, or none for a slug that is not a page. */
+/**
+ * The structured data blocks for a content page, or none for a slug that is not a page. With `images` false, there is
+ * no ImageObject, and no other block refers to one.
+ */
 export async function getContentStructuredData(
     slug: string[],
     dir: string = CONTENT_DIR,
     publicDir: string = PUBLIC_DIR,
+    images: boolean = true,
 ): Promise<object[]> {
     const page = await getContentPage(slug, dir);
     if (!page) return [];
@@ -199,7 +203,7 @@ export async function getContentStructuredData(
     const section = slug.length > 1 ? await getContentPage(slug.slice(0, -1), dir) : null;
     const isService = slug[0] === SERVICE_SECTION && slug.length > 1;
     const type = PAGE_TYPES[slug.join("/")];
-    const picture = image(page, url, publicDir);
+    const picture = images ? image(page, url, publicDir) : null;
     return [
         ...(type ? [typedPage(page, url, type, picture !== null)] : []),
         ...(isService ? [service(page, url, picture !== null)] : []),

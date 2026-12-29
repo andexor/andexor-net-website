@@ -21,8 +21,8 @@ export function Logo({ light = false, size = "default", href }: LogoProps) {
         .join(" ");
     const content = (
         <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static SVG asset, no next/image optimization needed for static export */}
-            <img src="/static/logo/logo-gold.svg" alt={LOGO_ALT} className="an-logo-mark" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- static image, no next/image optimization needed for static export */}
+            <img src="/static/logo/andexor-logo-gold.png" alt={LOGO_ALT} className="an-logo-mark" />
             <span className="an-logo-wordmark">Andexor Network</span>
         </>
     );

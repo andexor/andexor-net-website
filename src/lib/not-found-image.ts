@@ -6,8 +6,8 @@
 // (src/lib/structured-data.ts) both read it from here. It has no Markdown front matter, so the dates are kept here:
 // the day the file was first added to the repository and the day it last changed, from git.
 export const NOT_FOUND_IMAGE = {
-    src: "/static/images/404.png",
-    alt: "laptop showing 404 next to a magnifying glass with a question mark",
-    created: "2026-09-30",
-    modified: "2026-09-30",
+    src: "/static/images/andexor_404_isometric_transparent.png",
+    alt: "a 404 page",
+    created: "2026-12-29",
+    modified: "2026-12-29",
 };
